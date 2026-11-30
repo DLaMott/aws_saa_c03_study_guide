@@ -15,7 +15,7 @@ Sections:-
 - [12. Practicing IAM Roles for EC2 Instances](#12-practicing-iam-roles-for-ec2-instances)
 - [13. EC2 Instances Purchasing Options](#13-ec2-instances-purchasing-options)
 - [14. Understanding IPv4 Charges in AWS](#14-understanding-ipv4-charges-in-aws)
-- [15. EC2 Spot Instances & Spot Fleet Deep Dive](#15-ec2-spot-instances--spot-fleet-deep-dive)
+- [15. EC2 Spot Instances & Spot Fleet Deep Dive](#15-ec2-spot-instances-spot-fleet-deep-dive)
 - [16. Launching EC2 Instances: A Comprehensive Guide](#16-launching-ec2-instances-a-comprehensive-guide)
 
 ---
@@ -242,7 +242,7 @@ Here's what we'll cover:
 
 1.  Scroll down to the "User Data" section.
 2.  User data allows you to pass a script to your EC2 instance to execute on its first launch.
-3.  Copy the script from [ec2-fundamentals/ec2-user-data.sh](/resources/ec2-fundamentals/ec2-user-data.sh) and paste it into the User Data field.
+3.  Copy the script from ec2-fundamentals/ec2-user-data.sh (course file `ec2-user-data.sh`, not included in this guide) and paste it into the User Data field.
 4.  This script will:
     - Update a few things.
     - Install the HTTPD web server.

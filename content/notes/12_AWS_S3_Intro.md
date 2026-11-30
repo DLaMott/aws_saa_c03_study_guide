@@ -2,7 +2,7 @@
 
 Sections:-
 - [1. Amazon S3: Introduction](#1-amazon-s3-introduction)
-- [2. Creating Your First S3 Bucket and Uploading Objects 🚀](#2-creating-your-first-s3-bucket-and-uploading-objects-🚀)
+- [2. Creating Your First S3 Bucket and Uploading Objects 🚀](#2-creating-your-first-s3-bucket-and-uploading-objects)
 - [3. Amazon S3 Security](#3-amazon-s3-security)
 - [4. Making a Bucket Policy](#4-making-a-bucket-policy)
 - [5. Creating Static Websites with Amazon S3](#5-creating-static-websites-with-amazon-s3)
@@ -10,12 +10,12 @@ Sections:-
 - [7. Versioning in Amazon S3](#7-versioning-in-amazon-s3)
 - [8. S3 Bucket Versioning Practice](#8-s3-bucket-versioning-practice)
 - [9. Amazon S3 Replication](#9-amazon-s3-replication)
-- [10. Amazon S3 Replications Notes 🗂️](#10-amazon-s3-replications-notes-️)
+- [10. Amazon S3 Replications Notes 🗂️](#10-amazon-s3-replications-notes)
 - [11. Replication on Amazon S3](#11-replication-on-amazon-s3)
 - [12. Amazon S3 Storage Classes](#12-amazon-s3-storage-classes)
 - [13. S3 Storage Classes Demo](#13-s3-storage-classes-demo)
 - [14. S3 Express One Zone Storage Class](#14-s3-express-one-zone-storage-class)
-- [15. Q & A](#15-q--a)
+- [15. Q & A](#15-q-a)
 
 ---
 

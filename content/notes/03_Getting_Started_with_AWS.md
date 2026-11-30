@@ -2,7 +2,7 @@
 
 Sections:-
 - [1. History and Global Infrastructure of AWS](#1-history-and-global-infrastructure-of-aws)
-- [2. Exploring the AWS Console Home 🏠](#2-exploring-the-aws-console-home-)
+- [2. Exploring the AWS Console Home 🏠](#2-exploring-the-aws-console-home)
 
 ---
 

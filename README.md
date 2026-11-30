@@ -27,9 +27,12 @@ Each answer is in a collapsible block, so you can try the question before reveal
 
 ## Suggested way to use it
 
-1. Read the chapter in `notes/`, or the matching summary in `handnotes/` if you're revising.
-2. Do the `topic-based` questions for that service.
-3. Before the exam, work through the `section-based` sets and re-read Key Matches.
+The site's **Start Here** page (`content/start-here.md`) explains the order:
+
+1. Read a topic's handnote; use the full notes for detail.
+2. Test your memory with flash cards.
+3. Answer practice questions for the topic.
+4. Review each miss, then take timed practice exams and finish with **Final Review**.
 
 ## Running the site locally
 
@@ -38,8 +41,10 @@ Requires Python 3.
 ```bash
 pip install -r requirements.txt
 mkdocs serve        # http://127.0.0.1:8000, live reload
-mkdocs build --strict   # build to ./site and fail on broken links
+mkdocs build --strict   # build to ./site; fail on warnings
 ```
+
+`--strict` does **not** catch every broken link. MkDocs reports some, such as bad in-page links, only as `INFO` messages, and it doesn't check image paths written in raw HTML. Read the build output, and prefer Markdown image syntax: `![description](./img/file.png)`.
 
 ## Project layout
 

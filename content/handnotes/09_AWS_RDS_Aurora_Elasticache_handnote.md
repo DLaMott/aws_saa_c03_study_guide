@@ -267,7 +267,7 @@ Aurora Global Database (Multi-Region)
 | Feature | Redis | Memcached |
 |---------|-------|-----------|
 | **Data Types** | Strings, Lists, Sets, Sorted Sets, Hashes | Key-Value only |
-| **Persistence** | ✅ Yes (AOF, RDB) | ❌ No |
+| **Persistence** | ✅ **Backups (snapshots)** to S3; older material also lists AOF | ❌ No (node-based clusters) |
 | **Pub/Sub** | ✅ Yes | ❌ No |
 | **Multi-AZ** | ✅ Yes (with replication) | ❌ No |
 | **Backup/Restore** | ✅ Yes | ❌ No (✅ only with ElastiCache Serverless for Memcached) |

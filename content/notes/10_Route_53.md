@@ -19,9 +19,9 @@ Sections:-
 - [16. IP-based Routing](#16-ip-based-routing)
 - [17. Multi-Value Routing Policy](#17-multi-value-routing-policy)
 - [18. Domain Registrar vs. DNS Service](#18-domain-registrar-vs-dns-service)
-- [19. Route 53 Resolvers & Hybrid DNS](#19-route-53-resolvers--hybrid-dns)
+- [19. Route 53 Resolvers & Hybrid DNS](#19-route-53-resolvers-hybrid-dns)
 - [20. Cleaning Up Route 53 and AWS Resources ](#20-cleaning-up-route-53-and-aws-resources)
-- [21. Q & A](#21-q--a)
+- [21. Q & A](#21-q-a)
 - [Others](#others)
 
 ---

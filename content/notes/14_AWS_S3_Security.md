@@ -10,13 +10,13 @@ Sections:-
 - [7. MFA Delete in S3](#7-mfa-delete-in-s3)
 - [8. MFA Delete Hands On](#8-mfa-delete-hands-on)
 - [9. S3 Access Logs](#9-s3-access-logs)
-- [10. S3 Access Logs: A Practical Guide 📝](#10-s3-access-logs-a-practical-guide-📝)
+- [10. S3 Access Logs: A Practical Guide 📝](#10-s3-access-logs-a-practical-guide)
 - [11. Amazon S3 Pre-Signed URLs](#11-amazon-s3-pre-signed-urls)
 - [12. S3 Pre-Signed URLs Hands-on](#12-s3-pre-signed-urls-hands-on)
 - [13. S3 Glacier Vault Lock and S3 Object Lock](#13-s3-glacier-vault-lock-and-s3-object-lock)
 - [14. S3 Access Points](#14-s3-access-points)
 - [15. S3 Object Lambda](#15-s3-object-lambda)
-- [16. Q & A](#16-q--a)
+- [16. Q & A](#16-q-a)
 
 ---
 

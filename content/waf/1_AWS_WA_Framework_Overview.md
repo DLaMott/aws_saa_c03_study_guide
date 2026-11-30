@@ -35,7 +35,7 @@ In essence, the Well-Architected Framework helps you **understand the impact of 
 
 ## 1.5 What is the Well-Architected Framework? 
 
-<img src="img/01.png" alt="What is the Well-Architected Framework" width="600" />
+![What is the Well-Architected Framework](./img/01.png){ width="600" }
 
 **AWS Solutions Architects** bring extensive experience across diverse **industries**, **business verticals**, and **use cases**. Over the years, they have **designed and reviewed thousands of customer architectures** on AWS. From this wealth of experience, AWS has identified a set of **best practices** and **core strategies** for building well-architected systems in the cloud.
 

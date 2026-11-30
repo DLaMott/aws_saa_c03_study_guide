@@ -1,15 +1,15 @@
-# AWS Integration & Messaging: Decoupling Applications SQS, SNA, Kinesis, Active MQ
+# AWS Integration & Messaging: Decoupling Applications SQS, SNS, Kinesis, Active MQ
 
 Sections:-
 - [1. AWS Integration and Messaging](#1-aws-integration-and-messaging)
 - [2. Amazon SQS: Simple Queue Service](#2-amazon-sqs-simple-queue-service)
 - [3. Practicing Amazon SQS](#3-practicing-amazon-sqs)
-- [4. SQS - Message Visibility Timeout](#4-sqs---message-visibility-timeout)
+- [4. SQS - Message Visibility Timeout](#4-sqs-message-visibility-timeout)
 - [5. Long Polling in Amazon SQS](#5-long-polling-in-amazon-sqs)
 - [6. Amazon SQS FIFO Queues](#6-amazon-sqs-fifo-queues)
 - [7. Using SQS with Auto Scaling Groups (ASG)](#7-using-sqs-with-auto-scaling-groups-asg)
 - [8. Amazon SNS](#8-amazon-sns)
-- [9. SNS + SQS Fan-Out Pattern 📢](#9-sns--sqs-fan-out-pattern-)
+- [9. SNS + SQS Fan-Out Pattern 📢](#9-sns-sqs-fan-out-pattern)
 - [10. Practicing with SNS](#10-practicing-with-sns)
 - [11. Kinesis Data Streams](#11-kinesis-data-streams)
 - [12. Kinesis Data Streams Practice](#12-kinesis-data-streams-practice)
@@ -17,7 +17,7 @@ Sections:-
 - [14. Practicing with Amazon Data Firehose](#14-practicing-with-amazon-data-firehose)
 - [15. SQS vs. SNS vs. Kinesis: Key Differences](#15-sqs-vs-sns-vs-kinesis-key-differences)
 - [16. Amazon MQ](#16-amazon-mq)
-- [17. Q & A](#17-q--a)
+- [17. Q & A](#17-q-a)
 
 ---
 
@@ -1078,7 +1078,7 @@ Once the stream is created, you'll see options for producers and consumers.
 
 You can monitor the stream's metrics, such as the number of records being sent. You can also scale the stream by adjusting the number of shards. However, you can only **double** the number of shards in one operation so you would go from 1 shard to 2 shards, not to 5. Enhanced Fan-Out can be configured for consumer applications.
 
-For this demo, we'll use the SDK for producing and consuming. We will use the [Kinesis Data Stream](/resources/kinesis/kinesis-data-streams.sh) script for this demo.
+For this demo, we'll use the SDK for producing and consuming. We will use the Kinesis Data Stream (course file `kinesis-data-streams.sh`, not included in this guide) script for this demo.
 
 ### Using the AWS CLI with CloudShell
 

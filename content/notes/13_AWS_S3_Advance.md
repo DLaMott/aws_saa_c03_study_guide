@@ -5,11 +5,11 @@ Sections:-
 - [2. Creating Lifecycle Rules for S3 Buckets](#2-creating-lifecycle-rules-for-s3-buckets)
 - [3. S3 Requester Pays](#3-s3-requester-pays)
 - [4. S3 Event Notifications](#4-s3-event-notifications)
-- [5. S3 Event Notifications](#5-s3-event-notifications)
+- [5. S3 Event Notifications - Hands On](#5-s3-event-notifications-hands-on)
 - [6. S3 Baseline Performance](#6-s3-baseline-performance)
 - [7. S3 Batch Operations](#7-s3-batch-operations)
 - [8. S3 Storage Lens](#8-s3-storage-lens)
-- [9. Q & A](#9-q--a)
+- [9. Q & A](#9-q-a)
 
 ---
 

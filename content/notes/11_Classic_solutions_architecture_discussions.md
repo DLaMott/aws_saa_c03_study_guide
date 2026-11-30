@@ -2,13 +2,13 @@
 
 Sections:-
 - [1. Solution Architectures](#1-solution-architectures)
-- [2. WhatIsTheTime.com: A Solution Architecture Journey ⏰](#2-whatisthetimecom-a-solution-architecture-journey-)
+- [2. WhatIsTheTime.com: A Solution Architecture Journey ⏰](#2-whatisthetimecom-a-solution-architecture-journey)
 - [3. MyClothes.com: Building a Stateful Web Application](#3-myclothescom-building-a-stateful-web-application)
 - [4. MyWordPress.com: A Scalable WordPress Website](#4-mywordpresscom-a-scalable-wordpress-website)
 - [5. Instantiating Applications Quickly](#5-instantiating-applications-quickly)
 - [6. Elastic Beanstalk](#6-elastic-beanstalk)
 - [7. Creating Your First Elastic Beanstalk Application](#7-creating-your-first-elastic-beanstalk-application)
-- [8. What is the difference between **Service Role** and **EC2 Instance Profile** in AWS Elastic Beanstalk? ❓](#8-what-is-the-difference-between-service-role-and-ec2-instance-profile-in-aws-elastic-beanstalk-)
+- [Q & A](#q-a)
 
 ---
 

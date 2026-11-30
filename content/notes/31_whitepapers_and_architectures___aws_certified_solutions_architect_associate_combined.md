@@ -4,7 +4,7 @@ Sections:-
 - [1. Studying White Papers and Architecture Documents](#1-studying-white-papers-and-architecture-documents)
 - [2. AWS Well-Architected Framework](#2-aws-well-architected-framework)
 - [3. AWS Trusted Advisor](#3-aws-trusted-advisor)
-- [4. Exploring AWS Architecture Resources 🚀](#4-exploring-aws-architecture-resources-🚀)
+- [4. Exploring AWS Architecture Resources 🚀](#4-exploring-aws-architecture-resources)
 
 ---
 

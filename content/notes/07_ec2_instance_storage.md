@@ -3,7 +3,7 @@
 Sections:-
 - [1. EBS Volumes for EC2 Instances](#1-ebs-volumes-for-ec2-instances)
 - [2. Understanding and Managing EBS Volumes](#2-understanding-and-managing-ebs-volumes)
-- [3. EBS Snapshots 📸](#3-ebs-snapshots-)
+- [3. EBS Snapshots 📸](#3-ebs-snapshots)
 - [4. EBS Snapshots](#4-ebs-snapshots)
 - [5. Understanding Amazon Machine Images (AMIs)](#5-understanding-amazon-machine-images-amis)
 - [6. Creating and Using Amazon Machine Images (AMIs)](#6-creating-and-using-amazon-machine-images-amis)
@@ -11,10 +11,10 @@ Sections:-
 - [8. EBS Volume Types](#8-ebs-volume-types)
 - [9. Multi-Attach Feature of EBS Volumes](#9-multi-attach-feature-of-ebs-volumes)
 - [10. Encrypting EBS Volumes](#10-encrypting-ebs-volumes)
-- [11. Amazon EFS - Elastic File System](#11-amazon-efs---elastic-file-system)
+- [11. Amazon EFS - Elastic File System](#11-amazon-efs-elastic-file-system)
 - [12. Practicing with Amazon Elastic File System (EFS)](#12-practicing-with-amazon-elastic-file-system-efs)
 - [13. EBS Volumes vs. EFS File Systems](#13-ebs-volumes-vs-efs-file-systems)
-- [14. Cleaning Up AWS Resources 🧹](#14-cleaning-up-aws-resources-)
+- [14. Cleaning Up AWS Resources 🧹](#14-cleaning-up-aws-resources)
 
 ---
 

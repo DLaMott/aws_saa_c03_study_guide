@@ -7,8 +7,8 @@ Sections:-
 - [4. CloudFront Geo Restriction](#4-cloudfront-geo-restriction)
 - [5. CloudFront Advanced Options: Pricing and Price Classes](#5-cloudfront-advanced-options-pricing-and-price-classes)
 - [6. Cache Invalidations in CloudFront](#6-cache-invalidations-in-cloudfront)
-- [7. AWS Global Accelerator - Overview](#7-aws-global-accelerator---overview)
-- [8. AWS Global Accelerator - Hands On](#8-aws-global-accelerator---hands-on)
+- [7. AWS Global Accelerator - Overview](#7-aws-global-accelerator-overview)
+- [8. AWS Global Accelerator - Hands On](#8-aws-global-accelerator-hands-on)
 
 ---
 

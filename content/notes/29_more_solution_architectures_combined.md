@@ -6,7 +6,7 @@ Sections-
 2. [Caching Strategies on AWS](#2-caching-strategies-on-aws)
 3. [Blocking IP Addresses in AWS](#3-blocking-ip-addresses-in-aws)
 4. [High Performance Computing (HPC) on AWS](#4-high-performance-computing-hpc-on-aws)
-5. [Solution Architecture: Making EC2 Instances Highly Available 🚀](#5-solution-architecture-making-ec2-instances-highly-available-)
+5. [Solution Architecture: Making EC2 Instances Highly Available 🚀](#5-solution-architecture-making-ec2-instances-highly-available)
 
 ---
 

@@ -5,7 +5,7 @@ Sections:-
 - [2. MyBlog.com: A Serverless Hosted Website](#2-myblogcom-a-serverless-hosted-website)
 - [3. Microservices Architecture](#3-microservices-architecture)
 - [4. Software Updates Offloading](#4-software-updates-offloading)
-- [5. Q & A](#5-q--a)
+- [5. Q & A](#5-q-a)
 
 ---
 

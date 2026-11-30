@@ -1,28 +1,28 @@
 # 26 AWS Security & Encryption KMS, SSM Parameter Store, Shield, WAF
 
 Sections:-
-- [1. AWS Security - Section Introduction](#1-aws-security---section-introduction)
+- [1. AWS Security - Section Introduction](#1-aws-security-section-introduction)
 - [2. Encryption Mechanisms in the Cloud](#2-encryption-mechanisms-in-the-cloud)
-- [3. AWS KMS: Key Management Service 🔑](#3-aws-kms-key-management-service-)
+- [3. AWS KMS: Key Management Service 🔑](#3-aws-kms-key-management-service)
 - [4. KMS Service Hands On with AWS CLI](#4-kms-service-hands-on-with-aws-cli)
 - [5. KMS Multi-Region Keys](#5-kms-multi-region-keys)
 - [6. S3 Replication and Encrypted Objects](#6-s3-replication-and-encrypted-objects)
 - [7. Sharing Encrypted AMIs Across AWS Accounts](#7-sharing-encrypted-amis-across-aws-accounts)
 - [8. SSM Parameter Store](#8-ssm-parameter-store)
-- [9. Systems Manager Parameter Store - Hands On](#9-systems-manager-parameter-store---hands-on)
+- [9. Systems Manager Parameter Store - Hands On](#9-systems-manager-parameter-store-hands-on)
 - [10. Using Lambda with SSM Parameter Store](#10-using-lambda-with-ssm-parameter-store)
 - [11. AWS Secrets Manager](#11-aws-secrets-manager)
-- [12. AWS Secrets Manager - Hands On](#12-aws-secrets-manager---hands-on)
+- [12. AWS Secrets Manager - Hands On](#12-aws-secrets-manager-hands-on)
 - [13. AWS Certificate Manager (ACM)](#13-aws-certificate-manager-acm)
 - [14. AWS WAF (Web Application Firewall)](#14-aws-waf-web-application-firewall)
-- [15. AWS Shield: Protecting Against DDoS Attacks 🛡️](#15-aws-shield-protecting-against-ddos-attacks-️)
+- [15. AWS Shield: Protecting Against DDoS Attacks 🛡️](#15-aws-shield-protecting-against-ddos-attacks)
 - [16. AWS Firewall Manager](#16-aws-firewall-manager)
-- [17. WAF, Shield, and Firewall Manager - Hands On](#17-waf-shield-and-firewall-manager---hands-on)
+- [17. WAF, Shield, and Firewall Manager - Hands On](#17-waf-shield-and-firewall-manager-hands-on)
 - [18. DDoS Protection and Best Practices](#18-ddos-protection-and-best-practices)
 - [19. Amazon GuardDuty](#19-amazon-guardduty)
-- [20. Amazon Inspector 🛡️](#20-amazon-inspector-️)
+- [20. Amazon Inspector 🛡️](#20-amazon-inspector)
 - [21. AWS Macie](#21-aws-macie)
-- [22. Q & A](#22-q--a)
+- [22. Q & A](#22-q-a)
 
 ---
 

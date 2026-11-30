@@ -15,7 +15,7 @@ Sections:-
 - [12. AWS App Runner Service](#12-aws-app-runner-service)
 - [13. AWS App Runner: Deploying a Simple HTTPD Server](#13-aws-app-runner-deploying-a-simple-httpd-server)
 - [14. AWS App2Container (A2C)](#14-aws-app2container-a2c)
-- [15. Q & A](#15-q--a)
+- [15. Q & A](#15-q-a)
 
 ---
 

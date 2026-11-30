@@ -1,7 +1,7 @@
 # Data & Analytics
 
 Sections:-
-- [1. Amazon Athena 📊](#1-amazon-athena-)
+- [1. Amazon Athena 📊](#1-amazon-athena)
 - [2. Athena Hands On](#2-athena-hands-on)
 - [3. Redshift](#3-redshift)
 - [4. OpenSearch (formerly: ElasticSearch)](#4-opensearch-formerly-elasticsearch)
@@ -10,10 +10,10 @@ Sections:-
 - [7. AWS Glue: Managed ETL Service](#7-aws-glue-managed-etl-service)
 - [8. AWS Lake Formation](#8-aws-lake-formation)
 - [9. Amazon Managed Service for Apache Flink (Managed Apache Flink)](#9-amazon-managed-service-for-apache-flink-managed-apache-flink)
-- [10. Managed Apache Flink - Hands On](#10-managed-apache-flink---hands-on)
+- [10. Managed Apache Flink - Hands On](#10-managed-apache-flink-hands-on)
 - [11. Amazon MSK (Managed Streaming for Apache Kafka)](#11-amazon-msk-managed-streaming-for-apache-kafka)
-- [12. Big Data Ingestion Pipeline Architecture 🚀](#12-big-data-ingestion-pipeline-architecture-🚀)
-- [Q & A](#q--a)
+- [12. Big Data Ingestion Pipeline Architecture 🚀](#12-big-data-ingestion-pipeline-architecture)
+- [Q & A](#q-a)
 
 ---
 
@@ -131,7 +131,7 @@ Amazon **Athena** is a serverless, interactive query service that makes it easy 
 In S3 we have a bucket `access-logs-demo-123-us-east-1`, and we are going to query it. 
 
 - Navigate to your Athena editor and begin by creating a **new database**.
-- 📝 Note: You can find the SQL scripts [here](/resources/s3-advanced/athena-s3-access-logs.sql).
+- 📝 Note: You can find the SQL scripts here (course file `athena-s3-access-logs.sql`, not included in this guide).
 
 ```sql
 CREATE DATABASE s3_access_logs_db;

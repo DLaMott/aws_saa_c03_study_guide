@@ -3,7 +3,7 @@
 Sections:-
 - [1. What is AWS?](#1-what-is-aws)
 - [2. Creating an AWS Account](#2-creating-an-aws-account)
-- [3. AWS Certification Paths: A Learning Journey 🚀](#3-aws-certification-paths-a-learning-journey-🚀)
+- [3. AWS Certification Paths: A Learning Journey 🚀](#3-aws-certification-paths-a-learning-journey)
 
 ---
 

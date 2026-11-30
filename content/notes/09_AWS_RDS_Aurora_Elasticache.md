@@ -2,20 +2,20 @@
 
 Sections:-
 - [1. Overview of AWS RDS](#1-overview-of-aws-rds)
-- [2. RDS Read Replicas vs. Multi AZ 🗄️](#2-rds-read-replicas-vs-multi-az-️)
+- [2. RDS Read Replicas vs. Multi AZ 🗄️](#2-rds-read-replicas-vs-multi-az)
 - [3. Creating Your First Amazon RDS Database Instance](#3-creating-your-first-amazon-rds-database-instance)
 - [4. RDS Custom for Oracle and Microsoft SQL Server](#4-rds-custom-for-oracle-and-microsoft-sql-server)
 - [5. Amazon Aurora](#5-amazon-aurora)
 - [6. Creating an Amazon Aurora Database](#6-creating-an-amazon-aurora-database)
 - [7. Advanced Concepts of Aurora](#7-advanced-concepts-of-aurora)
-- [8. RDS & Aurora - Backup & Monitoring](#8-rds--aurora---backup--monitoring)
+- [8. RDS & Aurora - Backup & Monitoring](#8-rds-aurora-backup-monitoring)
 - [9. RDS and Aurora Security](#9-rds-and-aurora-security)
 - [10. Amazon RDS Proxy](#10-amazon-rds-proxy)
 - [11. Amazon ElastiCache](#11-amazon-elasticache)
 - [12. Creating an ElastiCache Cluster](#12-creating-an-elasticache-cluster)
 - [13. ElastiCache Security](#13-elasticache-security)
 - [14. List of Ports to be familiar with](#14-list-of-ports-to-be-familiar-with)
-- [15. Q & A](#15-q--a)
+- [15. Q & A](#15-q-a)
 
 ---
 

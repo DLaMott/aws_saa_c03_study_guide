@@ -3,14 +3,14 @@
 Sections-
 1. [Disaster Recovery for Solutions Architects](#1-disaster-recovery-for-solutions-architects)
 2. [Database Migration Service (DMS)](#2-database-migration-service-dms)
-3. [AWS Database Migration Service (DMS) Options 🗂️](#3-aws-database-migration-service-dms-options-)
-4. [Migrating to Aurora MySQL](#4-migrating-to-aurora-mysql)
+3. [AWS Database Migration Service (DMS) Options 🗂️](#3-aws-database-migration-service-dms-options)
+4. [RDS to Aurora Migrations](#4-rds-to-aurora-migrations)
 5. [On-Premise Strategy with AWS Services](#5-on-premise-strategy-with-aws-services)
 6. [AWS Backup](#6-aws-backup)
 7. [AWS Backup: Creating Your First Backup Plan](#7-aws-backup-creating-your-first-backup-plan)
-8. [Migrating to AWS](#8-migrating-to-aws)
-9. [Transferring Large Amounts of Data into AWS ☁️](#9-transferring-large-amounts-of-data-into-aws-)
-10. [VMware Cloud on AWS ☁️](#10-vmware-cloud-on-aws-)
+8. [Migrating to AWS](#8-migrating-to-aws-aws-application-discovery-service)
+9. [Transferring Large Amounts of Data into AWS ☁️](#9-transferring-large-amounts-of-data-into-aws)
+10. [VMware Cloud on AWS ☁️](#10-vmware-cloud-on-aws)
 
 ---
 

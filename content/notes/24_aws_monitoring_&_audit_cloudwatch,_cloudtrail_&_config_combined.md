@@ -1,24 +1,24 @@
 # 24 AWS Monitoring & Audit Cloudwatch, Cloudtrail & Config
 
 Sections:-
-- [1. Monitoring in the Cloud ☁️](#1-monitoring-in-the-cloud-️)
+- [1. Monitoring in the Cloud ☁️](#1-monitoring-in-the-cloud)
 - [2. Amazon CloudWatch Metrics](#2-amazon-cloudwatch-metrics)
 - [3. CloudWatch Logs](#3-cloudwatch-logs)
 - [4. CloudWatch Logs Overview](#4-cloudwatch-logs-overview)
 - [5. CloudWatch Logs: Live Tail Feature](#5-cloudwatch-logs-live-tail-feature)
-- [6. Using CloudWatch Agents for Logs and Metrics for EC2 📝](#6-using-cloudwatch-agents-for-logs-and-metrics-for-ec2-📝)
+- [6. Using CloudWatch Agents for Logs and Metrics for EC2 📝](#6-using-cloudwatch-agents-for-logs-and-metrics-for-ec2)
 - [7. CloudWatch Alarms](#7-cloudwatch-alarms)
-- [8. CloudWatch Alarms Hands On - Creating CloudWatch Alarms to Terminate EC2 Instances](#8-cloudwatch-alarms-hands-on---creating-cloudwatch-alarms-to-terminate-ec2-instances)
+- [8. CloudWatch Alarms Hands On - Creating CloudWatch Alarms to Terminate EC2 Instances](#8-cloudwatch-alarms-hands-on-creating-cloudwatch-alarms-to-terminate-ec2-instances)
 - [9. Amazon EventBridge](#9-amazon-eventbridge)
 - [10. Amazon EventBridge: A Deep Dive into Rules, Schedules, and Integrations](#10-amazon-eventbridge-a-deep-dive-into-rules-schedules-and-integrations)
 - [11. CloudWatch Insights Types](#11-cloudwatch-insights-types)
-- [12. ☁️ AWS CloudTrail: Governance, Compliance, and Auditing](#12-️-aws-cloudtrail-governance-compliance-and-auditing)
-- [13. CloudTrail Overview - Hands On](#13-cloudtrail-overview---hands-on)
+- [12. ☁️ AWS CloudTrail: Governance, Compliance, and Auditing](#12-aws-cloudtrail-governance-compliance-and-auditing)
+- [13. CloudTrail Overview - Hands On](#13-cloudtrail-overview-hands-on)
 - [14. Integrating Amazon EventBridge with CloudTrail](#14-integrating-amazon-eventbridge-with-cloudtrail)
 - [15. AWS Config](#15-aws-config)
 - [16. Configuring AWS Config Service](#16-configuring-aws-config-service)
 - [17. CloudTrail vs CloudWatch vs Config](#17-cloudtrail-vs-cloudwatch-vs-config)
-- [18. Q & A](#18-q--a)
+- [18. Q & A](#18-q-a)
 
 ---
 

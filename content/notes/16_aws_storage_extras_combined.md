@@ -1,7 +1,7 @@
 # AWS Storage Extras
 
 Sections:-
-- [1. AWS Snowball ❄️](#1-aws-snowball-️)
+- [1. AWS Snowball ❄️](#1-aws-snowball)
 - [2. AWS Snow Family: Ordering a Snow Device](#2-aws-snow-family-ordering-a-snow-device)
 - [3. Snowball to Glacier Data Import](#3-snowball-to-glacier-data-import)
 - [4. Amazon FSx](#4-amazon-fsx)
@@ -10,9 +10,9 @@ Sections:-
 - [7. Storage Gateway Hands-On](#7-storage-gateway-hands-on)
 - [8. AWS Transfer Family](#8-aws-transfer-family)
 - [9. AWS DataSync](#9-aws-datasync)
-- [10. AWS Storage Options: A Comprehensive Overview 🗄️](#10-aws-storage-options-a-comprehensive-overview-️)
-- [11. AWS Snow Family — Differences](#11-aws-snow-family--differences)
-- [12. Q & A](#12-q--a)
+- [10. AWS Storage Options: A Comprehensive Overview 🗄️](#10-aws-storage-options-a-comprehensive-overview)
+- [11. AWS Snow Family — Differences](#11-aws-snow-family-differences)
+- [12. Q & A](#12-q-a)
 
 ---
 

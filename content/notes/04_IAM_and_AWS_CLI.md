@@ -20,7 +20,7 @@ Sections:-
 - [16. Generating Credentials Report and Using Last Access](#16-generating-credentials-report-and-using-last-access)
 - [17. IAM Guidelines and Best Practices](#17-iam-guidelines-and-best-practices)
 - [18. IAM Summary](#18-iam-summary)
-- [Q & A](#q--a)
+- [Q & A](#q-a)
 
 ---
 
@@ -47,7 +47,7 @@ IAM, or Identity and Access Management, is a global service in AWS that allows y
 - A user can belong to multiple groups. Or user can exist without any group at all (not best practice).
   - 📌 **Example:** Charles and David might also be part of an "Audit" group.
 
-![users-and-groups](/docs//img/IAM_Users_and_Groups.png)
+![users-and-groups](./img/IAM_Users_and_Groups.png)
 
 ### Permissions and Policies 🛡️
 

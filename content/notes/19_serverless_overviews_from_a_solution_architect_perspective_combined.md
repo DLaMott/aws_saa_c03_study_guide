@@ -5,7 +5,7 @@ Sections:-
 - [2. What is Serverless?](#2-what-is-serverless)
 - [3. What is AWS Lambda and Why is it Helpful?](#3-what-is-aws-lambda-and-why-is-it-helpful)
 - [4. Lambda Practice](#4-lambda-practice)
-- [5. Lambda Limits You Need to Know 🚀](#5-lambda-limits-you-need-to-know-🚀)
+- [5. Lambda Limits You Need to Know 🚀](#5-lambda-limits-you-need-to-know)
 - [6. Lambda Concurrency and Throttling](#6-lambda-concurrency-and-throttling)
 - [7. Concurrency Settings in Lambda](#7-concurrency-settings-in-lambda)
 - [8. Lambda SnapStart](#8-lambda-snapstart)
@@ -19,7 +19,7 @@ Sections:-
 - [16. API Gateway Basics Hands On](#16-api-gateway-basics-hands-on)
 - [17. AWS Step Functions: Serverless Visual Workflows](#17-aws-step-functions-serverless-visual-workflows)
 - [18. Amazon Cognito](#18-amazon-cognito)
-- [19. Q & A](#19-q--a)
+- [19. Q & A](#19-q-a)
 
 ---
 

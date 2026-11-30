@@ -9,9 +9,9 @@ Sections:-
 - [6. S3](#6-s3)
 - [7. DocumentDB: Aurora for MongoDB](#7-documentdb-aurora-for-mongodb)
 - [8. Neptune](#8-neptune)
-- [9. Amazon Keyspaces: Managed Apache Cassandra on AWS](#9-amazon-keyspaces-managed-apache-cassandra-on-aws)
+- [9. Amazon Keyspaces: Managed Apache Cassandra on AWS](#9-amazon-keyspaces-managed-apache-cassandra)
 - [10. Amazon Timestream: A Time Series Database](#10-amazon-timestream-a-time-series-database)
-- [Q & A](#q--a)
+- [Q & A](#q-a)
 
 ---
 

@@ -2,7 +2,7 @@
 
 Sections:-
 - [1. AWS Certified Solutions Architect Associate Exam Guide Overview](#1-aws-certified-solutions-architect-associate-exam-guide-overview)
-- [2. Exam Tips 🚀](#2-exam-tips-🚀)
+- [2. Exam Tips 🚀](#2-exam-tips)
 - [3. Links to Whitepapers](#3-links-to-whitepapers)
 - [4. Scheduling Your AWS Certification Exam](#4-scheduling-your-aws-certification-exam)
 - [5. AWS Exam Discount Trick](#5-aws-exam-discount-trick)

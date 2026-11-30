@@ -3,7 +3,7 @@
 Sections:-
 
 - [5. EC2 Fundamentals](#5-ec2-fundamentals)
-- [6. ELB & ASG](#6-elb--asg)
+- [6. ELB & ASG](#6-elb-asg)
 - [9. AWS RDS Aurora Elasticache](#9-aws-rds-aurora-elasticache)
 - [10. Route 53](#10-route-53)
 - [11. EC2 Instance Storage](#11-ec2-instance-storage)
@@ -13,13 +13,13 @@ Sections:-
 - [18. ECS ECR EKS](#18-ecs-ecr-eks)
 - [Serverless](#serverless)
 - [Databases](#databases)
-- [22. Data & Analytics](#22-data--analytics)
+- [22. Data & Analytics](#22-data-analytics)
 - [23. Machine Learning](#23-machine-learning)
-- [24. AWS Monitoring & Auditing](#24-aws-monitoring--auditing)
+- [24. AWS Monitoring & Auditing](#24-aws-monitoring-auditing)
 - [25. IAM Advance](#25-iam-advance)
-- [27. Networking & VPC](#27-networking--vpc)
-- [26. AWS Security & Encryption](#26-aws-security--encryption)
-- [28. DR & Migration](#28-dr--migration)
+- [27. Networking & VPC](#27-networking-vpc)
+- [26. AWS Security & Encryption](#26-aws-security-encryption)
+- [28. DR & Migration](#28-dr-migration)
 - [30. Other Services](#30-other-services)
 
 ---

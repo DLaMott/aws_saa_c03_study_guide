@@ -10,7 +10,7 @@ Sections:-
 - [7. ENI Extra Reading](#7-eni-extra-reading)
 - [8. EC2 Hibernate](#8-ec2-hibernate)
 - [9. EC2 Hibernate Feature Practice](#9-ec2-hibernate-feature-practice)
-- [10. Q & A](#10-q--a)
+- [10. Q & A](#10-q-a)
 
 ---
 
@@ -171,7 +171,7 @@ Placement groups offer control over how EC2 instances are placed within the AWS 
 
 ### Cluster Placement Group
 
-<img src="./img/Cluster_Placement_Groups.png" alt="Cluster Placement Group" width="800"/>
+![Cluster Placement Group](./img/Cluster_Placement_Groups.png){ width="800" }
 
 - Instances are grouped together in a low-latency hardware setup within a single Availability Zone (AZ).
 - Provides high performance but also carries a higher risk.
@@ -187,7 +187,7 @@ Placement groups offer control over how EC2 instances are placed within the AWS 
 
 ### Spread Placement Group
 
-<img src="./img/spread_placement_groups.png" alt="Spread Placement Group" width="400"/>
+![Spread Placement Group](./img/spread_placement_groups.png){ width="400" }
 
 - Instances are spread across different hardware.
 - Minimizes failure risk.
@@ -200,7 +200,7 @@ Placement groups offer control over how EC2 instances are placed within the AWS 
 
 ### Partition Placement Group
 
-<img src="./img/partition_placement_groups.png" alt="Partition Placement Group" width="400"/>
+![Partition Placement Group](./img/partition_placement_groups.png){ width="400" }
 
 - Similar to Spread, but instances are spread across multiple partitions (physical racks).
 - Partitions rely on different sets of hardware racks within an AZ.
@@ -346,7 +346,7 @@ You can create ENIs independently from EC2 instances and attach them on the fly,
 
 ⚠️ **Warning:** ENIs are bound to a specific Availability Zone (AZ). If you create an ENI in a specific AZ, it can only be used within that AZ.
 
-<img src="./img/ENI.png" alt="ENI" width="400"/>
+![ENI](./img/ENI.png){ width="400" }
 
 Here's how you can move ENIs between EC2 instances:
 

@@ -3,7 +3,7 @@
 Sections:-
 - [1. Amazon Rekognition](#1-amazon-rekognition)
 - [2. Amazon Transcribe](#2-amazon-transcribe)
-- [3. Amazon Polly: Text-to-Speech with Deep Learning 🗣️](#3-amazon-polly-text-to-speech-with-deep-learning-️)
+- [3. Amazon Polly: Text-to-Speech with Deep Learning 🗣️](#3-amazon-polly-text-to-speech-with-deep-learning)
 - [4. Amazon Translate](#4-amazon-translate)
 - [5. Amazon Lex and Connect](#5-amazon-lex-and-connect)
 - [6. Amazon Comprehend](#6-amazon-comprehend)
@@ -13,7 +13,7 @@ Sections:-
 - [10. Amazon Personalize: Real-Time Personalized Recommendations](#10-amazon-personalize-real-time-personalized-recommendations)
 - [11. Amazon Textract](#11-amazon-textract)
 - [12. Machine Learning Services on AWS](#12-machine-learning-services-on-aws)
-- [Q & A](#q--a)
+- [Q & A](#q-a)
 
 ---
 

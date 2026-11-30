@@ -2,16 +2,16 @@
 
 Sections:-
 - [1. AWS Organizations](#1-aws-organizations)
-- [2. Organizations - Hands On](#2-organizations---hands-on)
+- [2. Organizations - Hands On](#2-organizations-hands-on)
 - [3. AWS Organizations: Tag Policies](#3-aws-organizations-tag-policies)
-- [4. IAM - Advance Policies](#4-iam---advance-policies)
-- [4. IAM Roles vs. Resource-Based Policies: Key Differences 🔑](#4-iam-roles-vs-resource-based-policies-key-differences-)
+- [4. IAM - Advance Policies](#4-iam-advance-policies)
+- [4. IAM Roles vs. Resource-Based Policies: Key Differences 🔑](#4-iam-roles-vs-resource-based-policies-key-differences)
 - [5. IAM Permission Boundaries](#5-iam-permission-boundaries)
 - [6. AWS IAM Identity Center](#6-aws-iam-identity-center)
 - [7. Microsoft Active Directory and AWS Directory Services](#7-microsoft-active-directory-and-aws-directory-services)
 - [8. AWS Directory Services](#8-aws-directory-services)
 - [9. AWS Control Tower](#9-aws-control-tower)
-- [10. QA](#q--a)
+- [10. QA](#q-a)
 - [11. Others](#others)
 
 ---

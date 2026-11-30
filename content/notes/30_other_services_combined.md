@@ -9,11 +9,11 @@ Sections-
 6. [Amazon Pinpoint](#6-amazon-pinpoint)
 7. [SSM Session Manager](#7-ssm-session-manager)
 8. [Systems Manager Services: Run Command, Patch Manager, Maintenance Windows, and Automation](#8-systems-manager-services-run-command-patch-manager-maintenance-windows-and-automation)
-9. [Cost Explorer: Visualize, Understand, and Manage AWS Costs 📊](#9-cost-explorer-visualize-understand-and-manage-aws-costs-)
-10. [AWS Cost Anomaly Detection 💰](#10-aws-cost-anomaly-detection-)
+9. [Cost Explorer: Visualize, Understand, and Manage AWS Costs 📊](#9-cost-explorer-visualize-understand-and-manage-aws-costs)
+10. [AWS Cost Anomaly Detection 💰](#10-aws-cost-anomaly-detection)
 11. [AWS Outposts: Extending the Cloud to Your Data Center](#11-aws-outposts-extending-the-cloud-to-your-data-center)
 12. [AWS Batch](#12-aws-batch)
-13. [Amazon AppFlow 🚀](#13-amazon-appflow-)
+13. [Amazon AppFlow 🚀](#13-amazon-appflow)
 14. [AWS Amplify Overview](#14-aws-amplify-overview)
 15. [Instance Scheduler on AWS](#15-instance-scheduler-on-aws)
 
@@ -187,7 +187,7 @@ This note provides a quick introduction to CloudFormation and an overview of how
 
 2.  **Replace Template**: Choose to replace the existing template.
 
-3.  **New Template File**: Select the [`1-ec2-with-sg-eip.yaml`](/resources/cloudformation/1-ec2-with-sg-eip.yaml) file. This template includes:
+3.  **New Template File**: Select the `1-ec2-with-sg-eip.yaml` (course file `1-ec2-with-sg-eip.yaml`, not included in this guide) file. This template includes:
     *   A parameter section for the security group description.
     *   EC2 instance configuration with security groups.
     *   An Elastic IP (EIP) attached to the instance.
