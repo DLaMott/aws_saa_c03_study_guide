@@ -28,7 +28,8 @@
 
       var question = el("p", "fc-question");
       question.innerHTML = heading.innerHTML.replace(/^\s*\d+\.\s*/, "");
-      var card = { id: h3.id, front: [question], back: null, source: [h3] };
+      // marks are saved under the question text, so renumbering cards doesn't lose them
+      var card = { id: h3.id, key: question.textContent.trim(), front: [question], back: null, source: [h3] };
 
       var node = h3.nextElementSibling;
       while (node && !/^(H2|H3|HR)$/.test(node.tagName)) {
@@ -55,29 +56,54 @@
     var cards = readCards(article);
     if (!cards.length) return;
 
+    // service decks can also be studied backwards: description first, then the name
+    var reversible = !!article.querySelector(".fc-reversible");
+    var forward = cards.map(function (c) { return { front: c.front, back: c.back }; });
+    var reverse = false;
+
+    // progress is kept in this browser only (localStorage)
+    var baseKey = "fc:v1:" + window.location.pathname;
+    var canSave = true;
+    function readStore(key) {
+      try { return JSON.parse(window.localStorage.getItem(key)) || {}; }
+      catch (e) { canSave = false; return {}; }
+    }
+    function writeStore(key, value) {
+      try { window.localStorage.setItem(key, JSON.stringify(value)); }
+      catch (e) { canSave = false; }
+    }
+    function storeKey() { return baseKey + (reverse ? ":reverse" : ""); }
+
     var order = cards.slice();
     var pos = 0;
     var flipped = false;
     var finished = false;
     var listMode = false;
-    var marks = new Map(); // card -> "got" | "again"; kept only until the page is reloaded
+    var marks = new Map(); // card -> "got" | "again"
 
     var app = el("div", "fc-app");
     var toolbar = el("div", "fc-toolbar");
     var status = el("span", "fc-status");
     status.setAttribute("aria-live", "polite");
     var tools = el("span", "fc-tools");
+    var dirBtn = button("", "fc-direction", function () { setDirection(!reverse); });
+    var reviewBtn = button("", "", function () {
+      var again = cards.filter(function (c) { return marks.get(c) === "again"; });
+      if (again.length) start(again);
+    });
     var shuffleBtn = button("Shuffle", "", shuffle);
     var restartBtn = button("Start over", "", function () { start(cards.slice()); });
+    var clearBtn = button("Clear marks", "", clearMarks);
     var listBtn = button("Show as list", "", toggleList);
-    tools.append(shuffleBtn, restartBtn, listBtn);
+    if (reversible) tools.append(dirBtn);
+    tools.append(reviewBtn, shuffleBtn, restartBtn, clearBtn, listBtn);
     toolbar.append(status, tools);
 
     var stage = el("div", "fc-stage");
     var nav = el("div", "fc-nav");
     var rate = el("div", "fc-rate");
     var help = el("p", "fc-help",
-      "Click the card or press Space to flip. Left and right arrows move. After flipping, press 1 for Study again or 2 for Got it. Marks clear when you reload the page.");
+      "Click the card or press Space to flip. Left and right arrows move. After flipping, press 1 for Study again or 2 for Got it. Your marks and place are saved in this browser only.");
     var prevBtn = button("← Previous", "", function () { move(-1); });
     var flipBtn = button("Flip card", "md-button--primary", flip);
     var nextBtn = button("Next →", "", function () { move(1); });
@@ -97,7 +123,63 @@
       if (toc) toc.classList.toggle("fc-hidden", !show);
     }
 
+    function save() {
+      var saved = {};
+      cards.forEach(function (c) { if (marks.has(c)) saved[c.key] = marks.get(c); });
+      writeStore(storeKey(), { marks: saved, last: finished ? null : order[pos].key });
+      if (!canSave) help.textContent = "This browser isn't allowing saved progress, so marks will clear when you leave the page.";
+    }
+
+    function load() {
+      var data = readStore(storeKey());
+      marks = new Map();
+      cards.forEach(function (c) {
+        var v = data.marks && data.marks[c.key];
+        if (v === "got" || v === "again") marks.set(c, v);
+      });
+      order = cards.slice();
+      flipped = false;
+      finished = false;
+      pos = Math.max(0, order.findIndex(function (c) { return c.key === data.last; }));
+    }
+
+    function applyDirection() {
+      cards.forEach(function (c, i) {
+        if (!reverse) { c.front = forward[i].front; c.back = forward[i].back; return; }
+        var name = el("p", "fc-question");
+        name.textContent = c.key;
+        var prompt = el("p", "fc-question", "Which service is this?");
+        // the first two paragraphs of a service card are "What it is" and "Use it when"
+        c.front = [prompt].concat(forward[i].back.slice(0, 2));
+        c.back = [name].concat(forward[i].back);
+      });
+      dirBtn.textContent = reverse ? "Switch to: name → description" : "Switch to: description → name";
+    }
+
+    function setDirection(value) {
+      reverse = value;
+      writeStore(baseKey + ":direction", { reverse: reverse });
+      applyDirection();
+      load();
+      render(false);
+    }
+
+    function clearMarks() {
+      if (!window.confirm("Clear all saved marks for this set" + (reversible ? " in this study direction" : "") + "?")) return;
+      marks = new Map();
+      start(cards.slice());
+    }
+
+    function updateTools() {
+      var n = cards.filter(function (c) { return marks.get(c) === "again"; }).length;
+      reviewBtn.textContent = "Study again (" + n + ")";
+      reviewBtn.disabled = !n;
+      clearBtn.disabled = !marks.size;
+    }
+
     function render(animate) {
+      save();
+      updateTools();
       stage.textContent = "";
       if (finished) { renderSummary(); return; }
       var card = order[pos];
@@ -143,7 +225,6 @@
 
     function start(list) {
       order = list;
-      order.forEach(function (c) { marks.delete(c); });
       pos = 0; flipped = false; finished = false;
       render(false);
     }
@@ -183,7 +264,7 @@
     function toggleList() {
       listMode = !listMode;
       listBtn.textContent = listMode ? "Show as cards" : "Show as list";
-      [stage, nav, rate, help, status, shuffleBtn, restartBtn].forEach(function (n) {
+      [stage, nav, rate, help, status, dirBtn, reviewBtn, shuffleBtn, restartBtn, clearBtn].forEach(function (n) {
         n.classList.toggle("fc-hidden", listMode);
       });
       showSource(listMode);
@@ -191,6 +272,7 @@
 
     // a search result or shared link can point at one question
     function jumpToHash() {
+      if (!window.location.hash) return false;
       var id = decodeURIComponent(window.location.hash.slice(1));
       var i = order.findIndex(function (c) { return c.id === id; });
       if (i < 0) return false;
@@ -212,6 +294,9 @@
     });
     window.addEventListener("hashchange", jumpToHash);
 
+    if (reversible) reverse = !!readStore(baseKey + ":direction").reverse;
+    applyDirection();
+    load();
     showSource(false);
     if (!jumpToHash()) render(false);
   }

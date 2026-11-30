@@ -89,6 +89,21 @@ nav:
     - "31. Well-Architected and Whitepapers": "handnotes/31_whitepapers_and_architectures___aws_certified_solutions_architect_associate_combined_handnote.md"
   - Flash Cards:
     - flashcards/index.md
+    - Service Cards:
+      - "Compute and Containers": "flashcards/services-compute.md"
+      - "Storage": "flashcards/services-storage.md"
+      - "Databases": "flashcards/services-database.md"
+      - "Networking and Content Delivery": "flashcards/services-networking.md"
+      - "Security, Identity and Compliance": "flashcards/services-security.md"
+      - "App Integration, Front End and Developer Tools": "flashcards/services-integration.md"
+      - "Management, Governance and Cost": "flashcards/services-management.md"
+      - "Data, AI and Media": "flashcards/services-data.md"
+      - "Migration and Transfer": "flashcards/services-migration.md"
+    - Breakdowns:
+      - "EC2 and Compute": "flashcards/breakdown-ec2-compute.md"
+      - "Storage and Databases": "flashcards/breakdown-storage-databases.md"
+      - "Networking": "flashcards/breakdown-networking.md"
+      - "Security, Integration and Operations": "flashcards/breakdown-security-operations.md"
     - Four Exam Areas:
       - "Secure Architectures": "flashcards/6-secure-architectures.md"
       - "Resilient Architectures": "flashcards/7-resilient-architectures.md"
@@ -101,6 +116,7 @@ nav:
       - "Security, Serverless and Storage": "flashcards/4-security-serverless-storage.md"
       - "Extra Exam Topics": "flashcards/5-extra-exam-topics.md"
     - Exam Traps:
+      - "Quick Traps: True or False": "flashcards/quick-traps.md"
       - "Exam Gotchas": "flashcards/0-saa-c03-gotchas.md"
   - Practice:
     - mcq/index.md

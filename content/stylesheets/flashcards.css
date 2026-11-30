@@ -29,6 +29,17 @@
 .fc-side { font-size: .6rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
 .md-typeset .fc-question { font-size: .95rem; font-weight: 700; }
 .md-typeset .fc-help { font-size: .6rem; opacity: .65; text-align: center; }
+/* tables keep whole words; a table wider than the card scrolls sideways */
+.md-typeset .fc-card table:not([class]) { display: block; max-width: 100%; overflow-x: auto; overflow-wrap: normal; word-break: normal; }
+.md-typeset .fc-card table:not([class]) th, .md-typeset .fc-card table:not([class]) td { min-width: 0; }
+@media (max-width: 480px) {
+  .fc-card { padding-left: .6rem; padding-right: .6rem; }
+  .md-typeset .fc-card table:not([class]) { font-size: .58rem; }
+  .md-typeset .fc-card table:not([class]) th, .md-typeset .fc-card table:not([class]) td { padding: .5em .6em; }
+}
+/* the theme's table wrapper bleeds past the page edge on phones; keep it inside the card */
+.md-typeset .fc-card .md-typeset__scrollwrap { margin-left: 0; margin-right: 0; }
+.md-typeset .fc-card .md-typeset__table { display: block; padding: 0; }
 @keyframes fc-turn { from { transform: perspective(60rem) rotateY(-70deg); opacity: .2; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fc-card--turn { animation: none; } }
 @media (hover: none) { .md-typeset .fc-help { display: none; } }

@@ -12,7 +12,7 @@ All source content lives in `content/`.
 |---|---|
 | `content/notes/` | Full course notes, one file per chapter (IAM, EC2, S3, VPC, serverless, databases, DR, and more), plus a "Key Matches" cheat sheet |
 | `content/handnotes/` | Short per-chapter summaries for quick revision, including a service key-mapping sheet |
-| `content/flashcards/` | Multiple-choice flash cards: exam gotchas, four service decks, an extra-topics deck and four scenario decks matching the exam areas. On the site they show as flip cards |
+| `content/flashcards/` | Flip cards: service cards (one per in-scope service), comparison breakdowns, exam-style scenario questions and traps |
 | `content/waf/` | Well-Architected Framework: overview, the pillars, how to run a review, with transcripts (PDF) |
 | `content/mcq/` | Multiple-choice practice questions with answers and explanations, grouped three ways |
 
@@ -29,9 +29,18 @@ Each answer is in a collapsible block, so you can try the question before reveal
 
 ## Flash cards
 
-On the site, each deck shows one card at a time: flip it, mark it **Got it** or **Study again**, then review the ones you marked. You can shuffle a deck or switch to a list. Keys: Space flips, arrows move, 1 and 2 mark. Marks aren't saved after a page reload.
+On the site, each deck shows one card at a time: flip it, mark it **Got it** or **Study again**, then review the ones you marked. You can shuffle a deck or switch to a list. Keys: Space flips, arrows move, 1 and 2 mark.
 
-To add a card, follow the same pattern in a file in `content/flashcards/`:
+Marks and your place are saved in the browser's local storage (per device; clearing site data removes them). Marks are matched by question text, so editing a question resets that card's mark.
+
+| Files | Kind of card |
+|---|---|
+| `services-*.md` | Service name on the front. The `<div class="fc-reversible"></div>` line adds the description-to-name direction, which uses the back's first two paragraphs (*What it is*, *Use it when*) as the clue, so don't put the service's name in them |
+| `breakdown-*.md` | A topic on the front, a comparison or key points on the back |
+| `quick-traps.md` | True or false |
+| `0-*.md` to `9-*.md` | Multiple-choice questions |
+
+To add a card (choices are only for multiple-choice decks), follow the same pattern in a file in `content/flashcards/`:
 
 ```markdown
 ### 1. Question
