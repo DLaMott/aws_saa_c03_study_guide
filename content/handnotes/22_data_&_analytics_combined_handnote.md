@@ -92,7 +92,7 @@
 
 ### Athena Pricing
 - **$5 per TB** of data scanned
-- ✅ **Optimize**: Use columnar formats (Parquet, ORC), partition data
+- ✅ **Optimize**: use columnar formats (**Parquet, ORC**), **compress**, and **partition** data
 
 ---
 
@@ -178,7 +178,7 @@
 
 ### OpenSearch Features
 - ✅ **RESTful API**
-- ✅ **Integration** with Kibana
+- ✅ **OpenSearch Dashboards** for visualization (older material says Kibana)
 - ✅ **Encryption**: At rest & in transit
 - ✅ **VPC** deployment
 
@@ -187,6 +187,28 @@
 - **Log analytics**
 - **Real-time monitoring**
 - **Security analytics**
+
+
+## 🔁 DATA EXCHANGE & VIDEO STREAMS
+- **Data Exchange** = subscribe to **third-party data**
+- **Kinesis Video Streams** = ingest and store **live video** → playback, Rekognition Video
+
+---
+
+
+## 🧭 ANALYTICS EXAM CLUES
+
+| Clue in the question | Choose |
+|---|---|
+| **Occasional, ad hoc** SQL on files in S3, no infrastructure to manage | **Athena** |
+| **Data warehouse** with repeated, complex BI queries | **Redshift** |
+| From Redshift, query S3 data **without loading it** | **Redshift Spectrum** |
+| A warehouse **without managing a cluster** | **Redshift Serverless** |
+| **Full-text** search and log analysis | **OpenSearch** |
+
+**Cut Athena cost and speed up queries:** use **Parquet or ORC**, **compress** data, and **partition** it so queries scan less. Also avoid lots of very small files. (Standard SQL pricing is based on **data scanned**; a capacity-based option also exists.)
+
+---
 
 ---
 
@@ -223,4 +245,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

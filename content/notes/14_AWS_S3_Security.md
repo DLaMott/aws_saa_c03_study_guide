@@ -169,7 +169,7 @@ Most clients use the HTTPS endpoint by default.
 
 ### How to force encryption in transit?
 
-Use a bucket policy to deny any `GetObject` operation if the connection is not secure (i.e., using HTTP).
+Use a bucket policy to deny **every S3 action** if the connection is not secure (i.e., using HTTP).
 
 ```json
 {
@@ -178,8 +178,8 @@ Use a bucket policy to deny any `GetObject` operation if the connection is not s
     {
       "Effect": "Deny",
       "Principal": "*",
-      "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::your-bucket/*",
+      "Action": "s3:*",
+      "Resource": ["arn:aws:s3:::your-bucket", "arn:aws:s3:::your-bucket/*"],
       "Condition": {
         "Bool": {
           "aws:SecureTransport": "false"
@@ -190,7 +190,7 @@ Use a bucket policy to deny any `GetObject` operation if the connection is not s
 }
 ```
 
-This policy denies `GetObject` requests if `aws:SecureTransport` is `false` (meaning HTTP is used).  HTTPS connections will be allowed.
+This policy denies all S3 requests on the bucket and its objects if `aws:SecureTransport` is `false` (meaning HTTP is used). It does not block HTTPS requests. Denying only `GetObject` would still leave uploads and other actions possible over HTTP.
 
 ---
 
@@ -731,6 +731,19 @@ This can quickly escalate costs. 💸
 
 So, avoid this configuration!
 
+
+### 🎯 Access Logs vs. CloudTrail Data Events
+
+| | **Server access logs** | **CloudTrail data events** |
+|---|---|---|
+| Records | Requests to the bucket | Object-level API activity, with **detailed identity** information |
+| Delivery | **Best effort**, usually within a few hours; records can be missing | Better when you need quicker, dependable auditing and alerts |
+| Cost | No delivery charge; you pay to store the logs | Charged per data event; **off by default** |
+| Pick when | Low-cost access analysis (query with **Athena**) | You must know **who** did something, or react to it |
+
+- The access log destination bucket must be in the **same Region and same account**, and **can't have Object Lock**.
+- Never log a bucket to itself.
+
 ---
 
 ## 10. S3 Access Logs: A Practical Guide 📝
@@ -901,7 +914,7 @@ If an object is in a Glacier vault with a Vault Lock Policy, the object can neve
 
 S3 Object Lock offers similar functionality to Glacier Vault Lock but at the object level within S3 buckets.
 
-📝 **Note:** To enable S3 Object Lock, you must first enable **versioning** on your S3 bucket.
+📝 **Note:** To enable S3 Object Lock, you must first enable **versioning** on your S3 bucket. You can turn Object Lock on for **new or existing** buckets (older material says only at bucket creation). Versioning is required. Once Object Lock is on, you **can't turn it off** or **suspend versioning**.
 
 S3 Object Lock allows you to adopt a WORM model, but the lock is applied to individual objects within the bucket, not the entire bucket. This allows you to block specific object versions from being deleted for a defined period.
 

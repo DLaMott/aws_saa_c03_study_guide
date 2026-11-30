@@ -132,6 +132,11 @@
 - **Features**: Natural language queries, understands context
 - **Use Case**: Search internal documents, knowledge bases
 
+
+⚠️ Kendra is closed to new customers since **30 Jul 2026**.
+
+---
+
 ---
 
 ## 🎯 AMAZON PERSONALIZE
@@ -140,6 +145,11 @@
 - **Recommendations**: Real-time personalized recommendations
 - **ML-powered**: Learns from user behavior
 - **Use Case**: Product recommendations, content personalization
+
+
+ℹ️ **Out of exam scope:** Amazon Personalize is on the SAA-C03 out-of-scope list (guide version 1.1).
+
+---
 
 ---
 
@@ -152,6 +162,14 @@
   - ✅ Form data extraction
   - ✅ Table extraction
 - **Use Case**: Process invoices, forms, receipts
+
+
+## 📈 AMAZON FORECAST (OLDER QUESTIONS)
+- Predicts future values from **time-series** data, such as product **demand**
+- ⚠️ **Closed to new customers**; existing customers can keep using it. AWS offers guidance for moving to **SageMaker Canvas**
+- Don't confuse it with **Cost Explorer** (forecasts **AWS spending**) or **predictive scaling** (forecasts capacity demand)
+
+---
 
 ---
 
@@ -189,4 +207,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

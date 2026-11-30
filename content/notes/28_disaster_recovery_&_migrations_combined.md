@@ -79,7 +79,7 @@ The strategies are listed from highest RTO (longest downtime) to lowest RTO (sho
 
 ![DR - Pilot Light](./img/DR-Pilot-Light.png)
 
-*   **Description:** A small version of the app is always running in the cloud. Used for critical core (pilot light).
+*   **Description:** Critical data and core infrastructure are ready; application servers are off or not yet created. It needs action before serving requests.
 *   **RPO:** Lower than Backup and Restore (depends on data replication frequency).
 *   **RTO:** Lower than Backup and Restore (critical systems are already running).
 * It is faster than Backup and Restore as critical systems are already up.
@@ -116,7 +116,7 @@ The strategies are listed from highest RTO (longest downtime) to lowest RTO (sho
 
 ![DR - Hot Site/Multi-Site](./img/DR-Hot-Site-Multi-Site.png)
 
-*   **Description:** Running two full production environments, one on-premise and one in the cloud.
+*   **Description:** Full-capacity environments in more than one location, such as two AWS Regions, or on premises and AWS. **Active/active** serves users from all of them; **hot standby** is active/passive. The example below is active/active between on premises and AWS.
 *   **RPO:** Very Low (near zero data loss).
 *   **RTO:** Very Low (minutes or seconds).
 *   **Cost:** Very High (requires maintaining two full production environments).
@@ -131,6 +131,35 @@ The strategies are listed from highest RTO (longest downtime) to lowest RTO (sho
 For a full cloud approach, you can use a multi-region setup with services like Aurora Global Databases for seamless replication and failover.
 
 ![DR - AWS Full Cloud](./img/DR-AWS-Full-Cloud.png)
+
+
+### 🎯 Compare Recovery Strategies
+
+| Strategy | What's ready in the recovery location | Typical exam RPO / RTO | Cost |
+|---|---|---|---|
+| **Backup and restore** | **Backups**; rebuild after the disaster | Hours / hours | Lowest |
+| **Pilot light** | **Data replicating**; application servers **off or not yet created** | Minutes / tens of minutes | Low–medium |
+| **Warm standby** | A **working, scaled-down** copy | Seconds / minutes | Higher |
+| **Multi-site active/active** | Multiple locations **all serving users** | Near zero / near zero | Highest |
+
+- The RPO/RTO ranges are **study shortcuts**, not guarantees. Design and test to meet the stated targets.
+- **Pilot light vs warm standby:** pilot light **needs action before it can serve requests**. Warm standby **can serve immediately at reduced capacity**, then scales up.
+- **Hot standby** = ready at full scale but **active/passive**. **Active/active** = all locations serve traffic.
+- **How to choose:** remove strategies that miss **RPO or RTO**, then choose the **cheapest suitable** one.
+- ⚠️ **Replication isn't a backup:** accidental deletion or corrupted data can be replicated. Keep **point-in-time backups or versions**. Even active/active can lose data in these disasters.
+
+### 🎯 Recovery Services
+
+| Need | Think of | Important detail |
+|---|---|---|
+| Recover **servers** | **Elastic Disaster Recovery (DRS)** | Continuous replication; launch recovery servers when needed |
+| **Central backups** across supported services and accounts | **AWS Backup** | Schedules, retention and copies |
+| Cross-Region **relational** database recovery | **Aurora Global Database** | Unplanned failover can lose recent writes |
+| Multi-Region **NoSQL**, writes in more than one Region | **DynamoDB global tables** | Default is asynchronous; **strong consistency** mode gives **RPO zero** (with restrictions) |
+| Copy new **S3 objects** to another Region | **S3 CRR** | Asynchronous; **Replication Time Control**: **99.9% within 15 minutes** SLA (conditions apply) |
+| DNS failover | **Route 53 failover + health checks** | Moves new DNS answers; doesn't replicate data or prepare servers |
+
+- **Aurora:** a planned **switchover** has **no data loss (RPO 0)** between healthy clusters. For an unplanned **failover**, RPO is typically seconds and recovery can take minutes.
 
 ### Disaster Recovery Tips 💡
 
@@ -158,6 +187,15 @@ For a full cloud approach, you can use a multi-region setup with services like A
 To ensure your disaster recovery plan works, simulate disasters. 📌 **Example:** Netflix's "Simian Army" randomly terminates EC2 instances in production to test the resilience of their infrastructure.
 
 By automating your disaster recovery and regularly testing it, you can ensure your infrastructure is prepared for any event.
+
+
+### 🎯 AWS Elastic Disaster Recovery (DRS)
+
+*   Continuously replicates **servers** (on premises, other clouds or another AWS Region) into AWS.
+*   Replication uses low-cost storage and minimal compute. Full recovery instances are launched only for a drill or a disaster.
+*   AWS states **RPO of seconds** and **RTO of minutes**.
+*   It is the successor to CloudEndure Disaster Recovery.
+*   **DRS or MGN?** DRS is for **disaster recovery**. **Application Migration Service (MGN)** is for **migration**.
 
 ---
 
@@ -333,6 +371,19 @@ Benefits:
 *   Data redundancy. 💾
 *   Eliminates IO freezes. 🧊
 *   Minimizes latency spikes. ⚡
+
+
+### 🎯 The 7 Rs of Migration
+
+| Strategy | Meaning |
+|---|---|
+| **Retire** | Turn off or archive the application |
+| **Retain** | Keep it where it is for now |
+| **Rehost** | **Lift and shift**, with no application changes (for example, with MGN) |
+| **Relocate** | Move platforms or objects as they are, such as VMware workloads to a cloud VMware service, or resources to another VPC, Region or account |
+| **Repurchase** | **Drop and shop:** switch to a different product, often SaaS |
+| **Replatform** | **Lift, tinker and shift:** some optimization, such as a self-managed database moving to RDS |
+| **Refactor / re-architect** | Redesign to use cloud-native features |
 
 ---
 
@@ -630,9 +681,14 @@ You can create backup policies known as **Backup Plans**. These plans allow you 
 
 Another crucial feature is **Vault Lock**, which enforces a **WORM** (Write Once Read Many) policy. 🔒
 
-*   Backups stored in a Backup Vault with Vault Lock cannot be deleted. 🚫
+*   Vault Lock stops backups being deleted before their retention period allows. Its strength depends on the **mode** (below). 🚫
 *   Provides an additional layer of defense against accidental or malicious deletion or modification of retention periods.🛡️
-*   Even the root user cannot delete backups when Vault Lock is enabled. 👑
+*   In **compliance mode** after the grace period, nobody, including the root user or AWS, can remove the lock. In **governance mode**, users with enough IAM permissions can remove it. 👑
+
+| Vault Lock mode | Who can remove it? |
+|---|---|
+| **Governance** | Users with enough **IAM permissions** |
+| **Compliance** | After the grace period (**at least 3 days**), **nobody**, including root and AWS |
 
 ⚠️ **Warning:** Vault Lock provides strong guarantees on the safety of your backups.
 

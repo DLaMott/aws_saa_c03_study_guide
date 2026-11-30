@@ -46,6 +46,14 @@
 - No route to IGW
 - Use NAT Gateway for outbound internet access
 
+
+## 📏 SUBNET MUST-KNOWS
+- A **public subnet** has a **direct route to an internet gateway**. A subnet without that route is private.
+- A subnet lives in **one AZ**. Its size can be **/16** (largest) to **/28** (smallest).
+- AWS **reserves 5 addresses** in each subnet (the first four and the last). A /24 has **251** usable.
+
+---
+
 ---
 
 ## 🚪 INTERNET GATEWAY (IGW)
@@ -75,6 +83,14 @@
 - **Security Group**: Allow port 22 (SSH) from company's **public CIDR** only
 - ⚠️ NOT from private CIDR (developers connect from internet)
 
+
+## 🔐 ADMIN ACCESS
+- **Bastion host:** an EC2 jump server in a public subnet that you must secure and maintain.
+- **SSM Session Manager:** shell access with **no bastion, no inbound port 22 and no public IP**. The instance needs the SSM Agent, IAM permissions and a network path to Systems Manager. Session logging can be turned on.
+- Clue: "most secure, least overhead administrative access" → **Session Manager**.
+
+---
+
 ---
 
 ## 🔄 NAT INSTANCES vs NAT GATEWAYS
@@ -87,11 +103,12 @@
 
 ### NAT Gateway (Recommended)
 - ✅ AWS-managed service
-- ✅ Highly available (deploy in each AZ)
+- ✅ Redundant **within one AZ**. For high availability, use **one per AZ** and route each private subnet to the one in its AZ (zonal mode)
+- ✅ **No security groups** on a NAT gateway
 - ✅ Auto-scaling
 - ✅ **$0.045/hour + $0.045/GB** processed
 - ✅ Handles IPv4 traffic only
-- ✅ **5 Gbps bandwidth** (scales automatically)
+- ✅ **5 Gbps**, scaling automatically up to **100 Gbps**
 
 ### NAT Gateway Setup
 1. Create NAT Gateway in **public subnet** (zonal mode, the default; a regional NAT Gateway, added Nov 2025, needs no public subnet)
@@ -148,7 +165,7 @@
 - **No additional cost**
 
 ### Interface Endpoints ($$$)
-- **All other AWS services**
+- **Most AWS services** (and partner or your own services). **S3 and DynamoDB support them too**
 - Uses **PrivateLink** technology
 - **$0.01/hour per endpoint + $0.01/GB** data processed
 - ENI in your subnet
@@ -158,6 +175,22 @@
 - Private access to AWS services
 - Avoid NAT Gateway costs
 - Keep traffic within AWS network
+
+
+## 🔀 GATEWAY vs INTERFACE ENDPOINTS
+
+| | **Gateway endpoint** | **Interface endpoint** |
+|---|---|---|
+| Services | **S3 and DynamoDB only** | Most AWS services, **including S3 and DynamoDB** |
+| How it works | **Route table** entry | **Network interface** in your subnet (PrivateLink) |
+| Cost | **No charge** | Hourly and per GB |
+| From **on premises** (VPN or Direct Connect) | ❌ | ✅ |
+| From a **peered VPC** | ❌ | ✅ |
+
+- **Private EC2 to S3 or DynamoDB in the same Region, lowest cost** → **gateway endpoint**.
+- **On-premises servers need private access to S3** → **interface endpoint**.
+
+---
 
 ---
 
@@ -172,6 +205,9 @@
 ### Destinations
 - **S3**: Analyze with Athena
 - **CloudWatch Logs**: Analyze with CloudWatch Logs Insights
+- **Amazon Data Firehose**
+
+⚠️ Flow logs are **metadata**. To copy actual packets, use **Traffic Mirroring**
 
 ### Use Cases
 - Troubleshoot connectivity issues
@@ -201,6 +237,33 @@
 - **Private VIF**: Access private AWS resources (EC2 in VPC)
 - **Public VIF**: Access public AWS resources (S3, DynamoDB)
 
+
+- **Transit VIF**: Reach **Transit Gateways** through a Direct Connect gateway
+
+### Encryption
+- ⚠️ **Direct Connect is NOT encrypted by default**
+- **VPN over Direct Connect** = IPsec encryption
+- **MACsec** = layer 2 link encryption; **10/100/400 Gbps dedicated** connections at selected locations (not hosted)
+
+### Resiliency & Backup
+- **Maximum resiliency**: separate connections on **separate devices** in **more than one location**
+- **High resiliency**: **one** connection at **each of multiple** locations
+- **Lower-cost backup**: **Site-to-Site VPN**
+- VPN on a VGW is not recommended as backup for Direct Connect **above 1 Gbps**
+- Each VPN connection has **two tunnels** for redundancy; configure both
+
+### VPN or Direct Connect?
+| Need | Choose |
+|---|---|
+| Set up **quickly**, lower cost, encrypted, over the internet | **Site-to-Site VPN** |
+| **Consistent** performance or large steady transfers over a **private** link | **Direct Connect** |
+| **Encrypt** traffic over Direct Connect | **VPN over Direct Connect** (or MACsec where supported) |
+| **Lower-cost backup** for Direct Connect | **Site-to-Site VPN** |
+| Connectivity **now**, while Direct Connect is being set up | **VPN now, Direct Connect later** |
+| Individual users' laptops | **Client VPN** |
+
+---
+
 ---
 
 ## 🚏 TRANSIT GATEWAY
@@ -215,6 +278,30 @@
 - Scale VPN beyond 1.25 Gbps (aggregate multiple tunnels)
 - Hub-and-spoke architecture
 
+
+### Connections and Routing
+
+| Connect to the hub | How |
+|---|---|
+| **VPC** | VPC attachment |
+| **Site-to-Site VPN** | VPN attachment |
+| **Direct Connect** | **Transit VIF → Direct Connect gateway → TGW** |
+| Another **Transit Gateway** | **Peering**, in the same or another Region; uses **static routes** |
+
+**Traffic needs the right routes. Attaching a VPC alone isn't enough.**
+
+- **VPC subnet route table:** add a route pointing to the TGW (and have a return path).
+- **TGW route tables:** each attachment is **associated** with **one** table (which routes it uses). It can **propagate** (advertise) its routes into **one or more** tables.
+- **Isolate prod and dev:** use separate TGW route tables, and don't give them routes to each other.
+- A new setup may use a **default** route table for everything, so check it when you need isolation.
+- Attach **one subnet in each AZ** that needs to use the TGW.
+- ⚠️ **Overlapping VPC CIDRs can't be routed.** To expose one service despite overlap → **PrivateLink**.
+- **More VPN throughput:** **ECMP** across VPN connections to a TGW requires **dynamic routing (BGP)**, not static routing.
+- **Multicast:** enable it when **creating** the TGW. It isn't routed over VPN, Direct Connect or TGW peering attachments.
+- **Firewall inspection:** enable **appliance mode** on the **appliance VPC's attachment** so a flow keeps using the same AZ.
+
+---
+
 ---
 
 ## 🔗 PRIVATELINK (VPC Endpoint Services)
@@ -228,6 +315,30 @@
 ### Use Cases
 - SaaS providers exposing services
 - Cross-account private connectivity
+
+
+## 🧭 HOW TO CONNECT VPCs
+
+| Need | Choose |
+|---|---|
+| Full network connection between **a few** VPCs | **VPC peering** |
+| **Many** VPCs and on-premises networks, with **transitive** routing | **Transit Gateway** |
+| Expose **one service** to other VPCs without joining the networks, even with **overlapping CIDRs** | **PrivateLink** |
+| **Many accounts** deploy into **one centrally managed network** | **VPC sharing** (AWS RAM) |
+
+- **Full mesh math:** n VPCs need **n × (n − 1) ÷ 2** peering connections. 10 VPCs need **45**.
+- A peered VPC **can't use** the other VPC's internet gateway, NAT gateway, VPN, Direct Connect or gateway endpoint.
+- **Transit Gateway** can be shared with AWS RAM, uses **route tables to separate** environments such as production and development, and supports **multicast**. **Appliance mode** keeps both directions of a flow going through the same inspection appliance's AZ.
+- **PrivateLink:** the **consumer starts** the connection.
+
+---
+
+## 👥 VPC SHARING
+- The **owner** shares **subnets** with accounts in the same **AWS Organization**, using **AWS RAM**.
+- **Participants** create their own resources and security groups in shared subnets.
+- Participants **can't manage** route tables, network ACLs or gateways. Default VPC subnets can't be shared.
+
+---
 
 ---
 
@@ -269,7 +380,7 @@
 ### Intra-Region (Same Region)
 - **Same AZ, private IPs**: **FREE** ✅
 - **Different AZs, private IPs**: **$0.01/GB** (charged in each direction, so $0.02/GB in total)
-- **Different AZs, public IPs**: **$0.02/GB**
+- **Different AZs, public IPs**: **$0.01/GB** in each direction (older course material shows $0.02 as a simple model)
 
 ### Inter-Region
 - **Cross-region**: **$0.02/GB**
@@ -287,6 +398,14 @@
 | **VPC Endpoint** | FREE — no per-GB charge for EC2 ↔ S3 in the same region |
 
 💡 **Tip**: VPC Endpoint much cheaper for S3/DynamoDB access
+
+
+## 💻 AWS CLIENT VPN
+- **Individual users** → AWS (OpenVPN-based, TLS)
+- Sign in: Active Directory, SAML or certificates; add **authorization rules**
+- Whole office or data center → **Site-to-Site VPN**
+
+---
 
 ---
 
@@ -328,4 +447,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

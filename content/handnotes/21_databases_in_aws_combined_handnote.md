@@ -94,7 +94,7 @@
 ### Advanced Features
 - **RDS Proxy**: Connection pooling, IAM authentication
 - **Secrets Manager**: Credential management
-- **RDS Custom**: Access to underlying instance
+- **RDS Custom**: Access to underlying instance (⚠️ RDS Custom for **Oracle** support ends 31 Mar 2027)
 
 ---
 
@@ -130,8 +130,10 @@
 - **Reduce database load**: Cache frequently accessed data
 
 ### Engines
-- **Redis**: Advanced features, persistence
-- **Memcached**: Simple, multi-threaded
+- **Valkey / Redis OSS**: advanced features, replication, failover
+- **Memcached**: simple, multi-threaded
+- ⚠️ Using ElastiCache requires **application code changes**
+- ➡️ Strategies and exam clues are in handnote 09
 
 ### Use Cases
 - **Session storage**: Shopping carts, user sessions
@@ -159,9 +161,25 @@
 - **Provisioned**: Set read/write capacity
 
 ### DAX (DynamoDB Accelerator)
-- **In-memory cache**: Sub-millisecond reads
-- **Fully managed**: No application changes
+- **In-memory cache**: **Microsecond** reads for cached, **eventually consistent** data
+- **Fully managed**: API-compatible with DynamoDB, so little or no change to application logic
 - **Use Case**: Read-heavy workloads
+
+
+➡️ For capacity math, GSI vs. LSI, consistency, hot partitions and transactions, see **DynamoDB Essentials** in handnote 19.
+
+
+## ⚖️ OLTP vs OLAP
+
+| | **OLTP** | **OLAP** |
+|---|---|---|
+| Work | Many **small transactions** | **Large analytical** queries over lots of data |
+| Example | Fetch or update one order | Average revenue by Region over five years |
+| Typical service | RDS, Aurora, DynamoDB | **Redshift** |
+
+- Clue: "reports are **slowing the production database**" → move that work away. Use a **read replica** for read-only reporting on the same database, or **Redshift** for warehouse-scale analytics.
+
+---
 
 ---
 
@@ -222,6 +240,14 @@
 - **Time series database**: Optimized for time-stamped data
 - **Use Case**: IoT, DevOps, real-time monitoring
 
+
+## 🔗 LEDGER CLUES
+- Older questions: **one owner** needing a verifiable ledger → **QLDB** (retired). **Several parties** without one central authority → **Amazon Managed Blockchain**.
+
+ℹ️ **Study priority:** the SAA-C03 in-scope database list (guide version 1.1, Oct 2026) names Aurora, Aurora Serverless, DocumentDB, DynamoDB, ElastiCache, Keyspaces, Neptune, RDS and Redshift. It **doesn't name QLDB, Timestream or Managed Blockchain**. AWS says the list isn't exhaustive, but study the listed ones first.
+
+---
+
 ---
 
 ## ⚠️ CRITICAL EXAM POINTS
@@ -230,7 +256,7 @@
 2. **Aurora**: High performance, auto-scaling storage, 6 copies
 3. **ElastiCache**: In-memory cache, Redis/Memcached
 4. **DynamoDB**: Serverless NoSQL, auto-scaling, global tables
-5. **DAX**: DynamoDB caching, sub-ms reads
+5. **DAX**: DynamoDB caching, **microsecond** cached, eventually consistent reads
 6. **Redshift**: Data warehousing, OLAP, analytics
 7. **Neptune**: Graph database, relationships
 8. **DocumentDB**: MongoDB compatible
@@ -261,4 +287,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

@@ -4,7 +4,9 @@
 
 ### Key Concepts
 - **Global service** (not region-specific)
-- **Root account**: Created automatically, use only for initial setup
+- **Root account**: Created automatically; use only for tasks that need it, **not daily work**
+- **Root-only task examples:** close the account, change root account settings, configure **S3 MFA Delete**, or repair an S3/SQS policy that locks everyone out (Organizations can provide centralized options for member accounts)
+- ⚠️ Root isn't immune to every restriction: **SCPs** can limit member-account root users, and **RCPs** or **resource policy denies** can block access
 - **IAM Users**: People in your organization
 - **IAM Groups**: Collections of users
 - **IAM Roles**: For AWS services & cross-account access
@@ -32,7 +34,6 @@
   "Statement": [{
     "Sid": "StatementID",
     "Effect": "Allow" | "Deny",
-    "Principal": "arn:aws:iam::ACCOUNT:user/USERNAME",
     "Action": "s3:GetObject",
     "Resource": "arn:aws:s3:::bucket/*",
     "Condition": {
@@ -45,7 +46,7 @@
 ### Policy Elements
 - **Version**: Policy language version (usually `2012-10-17`)
 - **Effect**: `Allow` or `Deny`
-- **Principal**: Who the policy applies to
+- **Principal**: Who the statement applies to. Used in **resource-based** and **trust** policies, not identity-based ones (so it isn't in the example above)
 - **Action**: API calls allowed/denied
 - **Resource**: What resources the actions apply to
 - **Condition**: Optional conditions for when policy applies
@@ -55,9 +56,26 @@
 - **Inline Policies**: Attached directly to user/group/role (not reusable)
 
 ### Policy Evaluation
-1. **Explicit Deny** → Deny (overrides everything)
-2. **Explicit Allow** → Allow
-3. **No match** → Deny (implicit deny)
+1. Start with **deny** (implicit deny). Something must allow the request. (The account's **root user** starts with full access.)
+2. An **explicit deny** in any applicable policy **always wins**.
+3. **Same account:** an allow in an **identity-based OR resource-based** policy is generally enough.
+4. **Cross-account:** need **both** an identity-based allow in the caller's account **and** a resource-side allow.
+5. **Limits** such as SCPs, RCPs, permission boundaries and session policies can still block access. They don't grant access.
+
+- ⚠️ **Exceptions:** a **role trust policy** and a **KMS key policy** must allow the access in their own right; an identity policy alone isn't enough.
+- Some advanced cases, depending on **which principal ARN** a resource policy names, aren't limited by a boundary's or session policy's missing allow. An explicit deny still wins.
+
+### Policy Types That Grant or Limit
+
+| Policy type | What it does |
+|---|---|
+| **Identity-based** | Permissions attached to a user, group or role |
+| **Resource-based** | On a resource; names the **Principal** (example: S3 bucket policy) |
+| **Permission boundary** | **Maximum** for an IAM user or role from identity policies |
+| **SCP** | Organization **limit on principals** in member accounts |
+| **RCP** | Organization **limit on access to supported resources** in member accounts |
+| **Session policy** | Passed for a temporary session to **narrow** its permissions |
+| **ACL** | Older access list, such as for S3. Prefer policies; **not** the same as a network ACL |
 
 ---
 
@@ -82,6 +100,17 @@
 ### Trust Policy
 - Defines **who can assume** the role
 - **Principal**: Service, account, or user that can assume role
+
+
+### Assuming Roles
+- A role has a **trust policy** (**who may assume it**) and **permissions policies** (**what it can do**).
+- Role has permissions but can't be assumed → check the **trust policy** and the caller's permission to assume it, plus any denies or limits.
+- **`sts:AssumeRole`** returns temporary credentials: access key, secret key and **session token**.
+- AssumeRole duration: **15 minutes to 12 hours**, default **1 hour**; it can't exceed the role's maximum setting. **Role chaining** is limited to **1 hour**.
+- An **instance profile** passes **one role** to an EC2 instance.
+- Groups **can't be nested** and **can't be a `Principal`** in a policy.
+
+---
 
 ---
 
@@ -182,12 +211,36 @@
 2. **Permission Policy**: Define what role can do
 3. **Assume Role**: Other account assumes role for temporary access
 
+
+## 🤝 SHARED RESPONSIBILITY
+- **AWS** = security **of** the cloud (facilities, hardware, service infrastructure)
+- **You** = security **in** the cloud (**data and permissions** always)
+- **EC2**: you patch the guest OS · **RDS**: AWS patches host OS and engine · **Lambda**: you secure code and dependencies
+
+---
+
+
+## 🧭 IAM EXAM CLUES
+
+| Clue in the question | Choose or check |
+|---|---|
+| Code on EC2 needs AWS access | **IAM role** through an instance profile, not stored keys |
+| Temporary access to another account | **Role** + trust policy + `sts:AssumeRole` |
+| Developers create roles but must not exceed a limit | Require a **permission boundary** (and restrict changing it) |
+| Allow exists but access is denied | **Explicit deny**, SCP/RCP, boundary or session policy; also the other account's allow |
+| Sensitive action requires MFA | Policy condition **`aws:MultiFactorAuthPresent`** (applies to temporary credentials; test missing-key behavior) |
+| Find external sharing or unused access | **IAM Access Analyzer** |
+| Many workforce users need many accounts | **IAM Identity Center** |
+| App customers need sign-in | **Amazon Cognito** |
+
+---
+
 ---
 
 ## ⚠️ CRITICAL EXAM POINTS
 
 1. **IAM is global** - not region-specific
-2. **Root account** - use only for initial setup
+2. **Root account** - protect with MFA; don't use for daily work
 3. **Groups contain users** - not other groups
 4. **EC2 instances** - use IAM roles, NOT IAM users
 5. **Policy evaluation**: Explicit Deny > Allow > Implicit Deny
@@ -222,4 +275,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

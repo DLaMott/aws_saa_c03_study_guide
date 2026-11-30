@@ -40,8 +40,8 @@
 - ✅ **HTTPS** support (SSL/TLS)
 - ✅ **Signed URLs**: Temporary access to private content
 - ✅ **Signed Cookies**: Access to multiple files
-- ✅ **Origin Access Identity (OAI)**: Private S3 access
-- ✅ **Origin Access Control (OAC)**: Newer, recommended
+- ✅ **Origin Access Control (OAC)**: private S3 access (recommended)
+- ⚠️ **Origin Access Identity (OAI)**: legacy, not recommended
 - ✅ **Field-Level Encryption**: Encrypt sensitive fields
 
 ### Performance
@@ -49,6 +49,40 @@
 - ✅ **HTTP/2**: Modern protocol support
 - ✅ **Keep-Alive**: Persistent connections
 - ✅ **Edge Locations**: 750+ PoPs worldwide
+
+
+## 🔐 PRIVATE CONTENT EXAM CLUES
+
+| Need | Use |
+|---|---|
+| Only CloudFront can read a private S3 bucket | **OAC** + bucket policy |
+| One restricted file, or the client **doesn't support cookies** | **Signed URL** |
+| **Many** restricted files **without changing URLs** | **Signed cookies** |
+| Block or allow viewers by **country** | **Geographic restriction** (applies to the whole distribution) |
+| Encrypt particular **form fields** so only chosen applications can read them | **Field-level encryption** |
+
+- **CloudFront signed URLs** control access through CloudFront. **S3 presigned URLs** grant access directly to S3.
+- OAC controls **how CloudFront reaches the origin**. Signed URLs and cookies control **which viewers** reach the content.
+
+- A **viewer** HTTPS certificate from ACM for a custom domain on CloudFront must be in **us-east-1**. (A certificate on an ALB origin can be in the ALB's Region.)
+
+---
+
+## 🗃️ CACHING & COST
+- A longer **TTL** and better caching mean **fewer requests to the origin**.
+- **Invalidation** removes cached files early. The first **1,000 paths per month** are free; a wildcard path counts as one.
+- For files that change often, prefer **versioned file names** (such as `app-v2.js`).
+- CloudFront can also speed up **dynamic** content, not only cached files.
+- **Price class** limits which edge locations are used: a trade-off between **cost** and **latency**.
+
+---
+
+## 🔁 ORIGIN FAILOVER
+- An **origin group** has a **primary** and a **secondary** origin. CloudFront fails over on connection errors, timeouts or the status codes you choose.
+- Failover applies only to viewer **GET, HEAD and OPTIONS** requests, **not** POST or PUT.
+- Clue: "CloudFront **origin high availability**" → **origin group**.
+
+---
 
 ---
 
@@ -94,7 +128,9 @@
 - **Private S3 bucket** access
 - **CloudFront-only** access
 - ✅ **Supports** all HTTP methods (GET, PUT, POST, etc.)
-- ✅ **Use for** S3 buckets, Lambda function URLs, MediaStore, MediaPackage v2 and VPC origins (not custom HTTP origins or API Gateway)
+- ✅ **Use for** S3 buckets, Lambda function URLs, MediaStore and MediaPackage v2 (not custom HTTP origins or API Gateway)
+- ⚠️ **VPC origins don't use OAC**: they reach private ALBs, NLBs or EC2, controlled with **security groups**
+- ⚠️ An **S3 website endpoint** is a **custom origin**: **no OAC or OAI**. Use the normal bucket endpoint for OAC
 
 ---
 
@@ -157,6 +193,20 @@
 ### When to Use
 - **CloudFront**: Web content, media, static websites, APIs
 - **Global Accelerator**: TCP/UDP apps, gaming, IoT, real-time apps
+
+
+## 🧭 WHICH GLOBAL SERVICE?
+
+| Clue in the question | Choose |
+|---|---|
+| Global users **download or view** HTTP content | **CloudFront** |
+| Global users **upload** large files to one S3 bucket | **S3 Transfer Acceleration** |
+| Global **TCP or UDP** application, such as gaming | **Global Accelerator** |
+| A few **static IPs** for firewall allow lists | **Global Accelerator** |
+
+- **Client IP preservation:** supported for **ALB**, **EC2** and **NLB with security groups**; not for NLBs without security groups or Elastic IP endpoints.
+
+---
 
 ---
 
@@ -225,4 +275,3 @@ Internet → CloudFront (Signed URLs/Cookies)
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

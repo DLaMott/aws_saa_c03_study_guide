@@ -412,6 +412,13 @@ Exam Tip: If you need **at least 29 usable IPs**, then:
 
 In the next lecture, we’ll **create the actual subnets** and explore how to make one public and one private.
 
+
+### 🎯 Subnet Must-Knows
+
+- A **public subnet** has a **direct route to an internet gateway**. A subnet without that route is private.
+- A subnet lives in **one AZ**. Its size can be **/16** (largest) to **/28** (smallest).
+- AWS **reserves 5 addresses** in each subnet (the first four and the last). A /24 has **251** usable.
+
 ---
 
 ## 7. Creating Subnets
@@ -744,6 +751,13 @@ If you don't already have one, create a key pair. This key pair will be used to 
 You should now be successfully SSH'd into your EC2 instance in the private subnet through the bastion host! 🎉
 
 📝 **Note:** At this point, the private EC2 instance likely does not have internet access (`ping google.com`). The next step would be to configure Network Address Translation (NAT) to allow outbound internet access.
+
+
+### 🎯 Bastion Host or Session Manager?
+
+- **Bastion host:** an EC2 jump server in a public subnet that you must secure and maintain.
+- **SSM Session Manager:** shell access with **no bastion, no inbound port 22 and no public IP**. The instance needs the SSM Agent, IAM permissions and a network path to Systems Manager. Session logging can be turned on.
+- Clue: "most secure, least overhead administrative access" → **Session Manager**.
 
 ---
 
@@ -1433,6 +1447,20 @@ These are advanced use cases.
 
 💡 **Tip:** Most of the time, the Gateway Endpoint is the preferred option for accessing Amazon S3 and DynamoDB.
 
+
+### 🎯 Endpoint Comparison
+
+| | **Gateway endpoint** | **Interface endpoint** |
+|---|---|---|
+| Services | **S3 and DynamoDB only** | Most AWS services, **including S3 and DynamoDB** |
+| How it works | **Route table** entry | **Network interface** in your subnet (PrivateLink) |
+| Cost | **No charge** | Hourly and per GB |
+| From **on premises** (VPN or Direct Connect) | ❌ | ✅ |
+| From a **peered VPC** | ❌ | ✅ |
+
+- **Private EC2 to S3 or DynamoDB in the same Region, lowest cost** → **gateway endpoint**.
+- **On-premises servers need private access to S3** → **interface endpoint**.
+
 ---
 
 ## 21. Practicing with VPC Endpoints
@@ -1632,6 +1660,9 @@ Here are a few common architectures for using VPC Flow Logs:
 
     *   VPC Flow Logs -> S3 Bucket -> Amazon Athena -> Amazon QuickSight
     *   Send everything to an S3 bucket for storage. Use Amazon Athena to analyze the VPC Flow Logs with SQL, and then visualize the data with Amazon QuickSight.
+
+
+⚠️ **Exam clue:** flow logs record **metadata** (addresses, ports, protocol, accept or reject), not packet contents. For the actual packets, use **Traffic Mirroring**. Some traffic isn't logged, such as queries to the Amazon DNS server and instance metadata requests.
 
 ---
 
@@ -1908,6 +1939,21 @@ Let’s walk through the basic **hands-on process** of creating a **Site-to-Site
 
 👍 That’s it! You've now seen how to conceptually and practically set up a **Site-to-Site VPN connection** in AWS. See you in the next lecture.
 
+
+### 🎯 AWS Client VPN
+
+*   A managed VPN that connects **individual users' devices** to AWS, using **OpenVPN-based** clients over TLS.
+*   Sign-in options: **Active Directory**, **SAML** federation or **certificates**.
+*   **Authorization rules** control who can reach which networks. You must add them.
+*   Connects users to **VPC subnets** or a **Transit Gateway**. Connections can be logged to CloudWatch Logs.
+
+| Need | Use |
+|---|---|
+| **Remote employees** on laptops | **Client VPN** |
+| A whole **office or data center** network | **Site-to-Site VPN** |
+| Private, consistent, dedicated connection | **Direct Connect** |
+| Shell access to an instance without a VPN or open ports | **SSM Session Manager** |
+
 ---
 
 ## 26. Direct Connect (DX)
@@ -1955,13 +2001,24 @@ To connect to public services within AWS (e.g., Amazon S3, Amazon Glacier):
 1.  Set up a public virtual interface (public VIF).
 2.  The connection goes through the same path but connects directly to AWS instead of a virtual private gateway.
 
+
+### Transit Virtual Interface
+
+*   There is a third VIF type. A **transit VIF** connects to **Transit Gateways** through a **Direct Connect gateway**.
+
+| VIF type | Reaches |
+|---|---|
+| **Private** | A VPC, using private IP addresses |
+| **Public** | AWS public services, such as S3, using public IP addresses |
+| **Transit** | Transit Gateways, through a Direct Connect gateway |
+
 ### Direct Connect Gateway - Connecting to Multiple VPCs in Different Regions
 
 To connect to one or more VPCs in different regions, use a Direct Connect gateway.
 
 1.  Establish a Direct Connect connection.
 2.  Use a private VIF to connect to the Direct Connect gateway.
-3.  The Direct Connect gateway will have a private virtual interface to a virtual private gateway in each region.
+3.  **Associate** the Direct Connect gateway with the virtual private gateway of each VPC, in any of those regions. (The private VIF connects to the Direct Connect gateway, not to each virtual private gateway.)
 
 This setup allows you to connect to multiple VPCs across multiple regions.
 
@@ -2000,6 +2057,14 @@ To set up:
 2.  Set up a VPN connection on top of the Direct Connect.
 
 This encrypts all traffic between your corporate data center and AWS.
+
+
+### 🎯 MACsec
+
+*   **MACsec** encrypts the link at **layer 2**, between your network equipment and the Direct Connect location.
+*   Available on **10, 100 and 400 Gbps dedicated** connections (and link aggregation groups) at **selected locations**.
+*   **Not** available on hosted connections.
+*   **MACsec vs. VPN over Direct Connect:** a VPN adds **IPsec** encryption between your network and AWS. MACsec protects the physical link it runs on.
 
 ### Resiliency
 
@@ -2051,6 +2116,23 @@ In summary:
 
 This architecture provides redundancy and ensures continuous connectivity to your VPC, even if your Direct Connect connection experiences issues. 🚀
 
+
+### 🎯 VPN Now, Direct Connect Later
+
+*   Direct Connect takes a long time to set up. If you need connectivity sooner, start with a **Site-to-Site VPN** and move to Direct Connect when it's ready. You can keep the VPN as the backup.
+*   ⚠️ A backup VPN has **less bandwidth** than a large Direct Connect link. AWS doesn't recommend a VPN on a **virtual private gateway** as the backup for Direct Connect speeds **above 1 Gbps**. A VPN on a Transit Gateway can use ECMP to add bandwidth.
+
+### 🎯 VPN or Direct Connect?
+
+| Need | Choose |
+|---|---|
+| Set up **quickly**, lower cost, encrypted, over the internet | **Site-to-Site VPN** |
+| **Consistent** performance or large steady transfers over a **private** link | **Direct Connect** |
+| **Encrypt** traffic over Direct Connect | **VPN over Direct Connect** (or MACsec where supported) |
+| **Lower-cost backup** for Direct Connect | **Site-to-Site VPN** |
+| Connectivity **now**, while Direct Connect is being set up | **VPN now, Direct Connect later** |
+| Individual users' laptops | **Client VPN** |
+
 ---
 
 ## 28. Common Network Topologies in AWS: Transit Gateway
@@ -2066,7 +2148,7 @@ Imagine a central hub:
 *   The Transit Gateway sits in the center.
 *   Multiple VPCs connect to it.
 *   No direct VPC peering is required; connectivity is transitive through the gateway.
-*   All connected VPCs can communicate with each other.
+*   Connected VPCs can communicate when the **VPC and Transit Gateway route tables** (and security rules) allow it.
 
 You can also connect:
 
@@ -2089,7 +2171,29 @@ The Transit Gateway supports:
 
 *   Direct Connect Gateway.
 *   VPN connections.
-*   IP multicast (the only AWS service that supports it). ⚠️ **Warning:** If you see IP multicast in an exam question, the answer is likely Transit Gateway.
+*   IP multicast. ⚠️ **Warning:** If you see IP multicast between VPCs in an exam question, the answer is likely Transit Gateway.
+
+
+### 🎯 Connections and Routing Rules
+
+| Connect to the hub | How |
+|---|---|
+| **VPC** | VPC attachment |
+| **Site-to-Site VPN** | VPN attachment |
+| **Direct Connect** | **Transit VIF → Direct Connect gateway → TGW** |
+| Another **Transit Gateway** | **Peering**, in the same or another Region; uses **static routes** |
+
+**Traffic needs the right routes. Attaching a VPC alone isn't enough.**
+
+- **VPC subnet route table:** add a route pointing to the TGW (and have a return path).
+- **TGW route tables:** each attachment is **associated** with **one** table (which routes it uses). It can **propagate** (advertise) its routes into **one or more** tables.
+- **Isolate prod and dev:** use separate TGW route tables, and don't give them routes to each other.
+- A new setup may use a **default** route table for everything, so check it when you need isolation.
+- Attach **one subnet in each AZ** that needs to use the TGW.
+- ⚠️ **Overlapping VPC CIDRs can't be routed.** To expose one service despite overlap → **PrivateLink**.
+- **More VPN throughput:** **ECMP** across VPN connections to a TGW requires **dynamic routing (BGP)**, not static routing.
+- **Multicast:** enable it when **creating** the TGW. It isn't routed over VPN, Direct Connect or TGW peering attachments.
+- **Firewall inspection:** enable **appliance mode** on the **appliance VPC's attachment** so a flow keeps using the same AZ.
 
 ### Increasing Bandwidth with ECMP
 
@@ -2105,7 +2209,7 @@ Another key use case for Transit Gateway is increasing the bandwidth of site-to-
 
 Consider a Transit Gateway with four attached VPCs and a corporate data center connected via site-to-site VPN.
 
-When establishing a site-to-site VPN connection, there are two tunnels: one forward and one backward. When connecting a VPN directly to a VPC, both tunnels are used as part of one connection. However, with a Transit Gateway, these two tunnels can be used simultaneously.
+Each site-to-site VPN connection has two tunnels for redundancy. Each tunnel has its own public IP address and ends in a different Availability Zone, and if one is unavailable, traffic moves to the other. When connecting a VPN directly to a VPC, both tunnels are used as part of one connection. However, with a Transit Gateway, these two tunnels can be used simultaneously.
 
 You can create a second site-to-site VPN attachment to the Transit Gateway, resulting in four tunnels. This increases the throughput of your connection, which isn't possible when connecting directly to a VPC.
 
@@ -2133,13 +2237,34 @@ Finally, Transit Gateway enables sharing Direct Connect connections between mult
 To achieve this:
 
 1.  Establish a Direct Connect connection between your corporate data center and a Direct Connect location.
-2.  Set up a Transit Gateway in VPCs across different accounts.
-3.  Connect the Direct Connect location to a Direct Connect Gateway.
+2.  Create a Transit Gateway in one account, **share it with AWS RAM**, and attach VPCs from other accounts.
+3.  Create a **transit VIF** from the Direct Connect connection to a Direct Connect gateway.
 4.  Connect the Direct Connect Gateway to the Transit Gateway.
 
 This allows you to share a Direct Connect connection across multiple accounts and VPCs, which is a significant advantage of using Transit Gateway.
 
 These architectures are common in exam questions, so ensure you understand how they work.
+
+
+### 🎯 How to Connect VPCs
+
+| Need | Choose |
+|---|---|
+| Full network connection between **a few** VPCs | **VPC peering** |
+| **Many** VPCs and on-premises networks, with **transitive** routing | **Transit Gateway** |
+| Expose **one service** to other VPCs without joining the networks, even with **overlapping CIDRs** | **PrivateLink** |
+| **Many accounts** deploy into **one centrally managed network** | **VPC sharing** (AWS RAM) |
+
+- **Full mesh math:** n VPCs need **n × (n − 1) ÷ 2** peering connections. 10 VPCs need **45**.
+- A peered VPC **can't use** the other VPC's internet gateway, NAT gateway, VPN, Direct Connect or gateway endpoint.
+- **Transit Gateway** can be shared with AWS RAM, uses **route tables to separate** environments such as production and development, and supports **multicast**. **Appliance mode** keeps both directions of a flow going through the same inspection appliance's AZ.
+- **PrivateLink:** the **consumer starts** the connection.
+
+### 🎯 VPC Sharing
+
+- The **owner** shares **subnets** with accounts in the same **AWS Organization**, using **AWS RAM**.
+- **Participants** create their own resources and security groups in shared subnets.
+- Participants **can't manage** route tables, network ACLs or gateways. Default VPC subnets can't be shared.
 
 ---
 
@@ -3031,5 +3156,3 @@ This ensures:
 </details>
 
 ---
-
-

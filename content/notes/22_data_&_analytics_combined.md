@@ -412,6 +412,19 @@ Here's what happens:
 * **Spectrum scales independently**, giving you access to more processing power than your Redshift cluster alone.
 * Ideal for **analyzing large datasets** without the need to provision extra resources up front.
 
+
+### 🎯 Athena, Redshift or Spectrum?
+
+| Clue in the question | Choose |
+|---|---|
+| **Occasional, ad hoc** SQL on files in S3, no infrastructure to manage | **Athena** |
+| **Data warehouse** with repeated, complex BI queries | **Redshift** |
+| From Redshift, query S3 data **without loading it** | **Redshift Spectrum** |
+| A warehouse **without managing a cluster** | **Redshift Serverless** |
+| **Full-text** search and log analysis | **OpenSearch** |
+
+**Cut Athena cost and speed up queries:** use **Parquet or ORC**, **compress** data, and **partition** it so queries scan less. Also avoid lots of very small files. (Standard SQL pricing is based on **data scanned**; a capacity-based option also exists.)
+
 ---
 
 ## 4. OpenSearch (formerly: ElasticSearch)
@@ -994,6 +1007,19 @@ producer.flush()
 * Use cases: **real-time streaming, analytics pipelines, ML pipelines, and ETL workflows**.
 
 ✅ With this knowledge, you’re well-prepared for **Amazon MSK** questions on the AWS exam.
+
+
+## AWS Data Exchange
+
+*   Find, subscribe to and use **data sets from other organizations**, including through AWS Marketplace. Providers don't need to build delivery infrastructure.
+*   Data can be delivered as **files**, through **APIs**, or through **Amazon S3, Redshift** or Lake Formation (preview) access.
+*   Exam signal: "subscribe to **third-party data** such as financial or weather data."
+
+## Amazon Kinesis Video Streams
+
+*   Ingests **live video** (and other time-based data such as audio or radar) from many devices into AWS.
+*   Stores it **encrypted**, indexed by time, for the retention period you set, for playback, analytics and machine learning (for example, with **Rekognition Video**).
+*   **vs. Kinesis Data Streams:** Video Streams is for **video and media**. Data Streams is for **data records** such as events and logs.
 
 ---
 

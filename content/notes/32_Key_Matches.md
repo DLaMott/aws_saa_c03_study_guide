@@ -65,7 +65,7 @@ Here's a breakdown of the main EC2 instance classes:
 
 #### On-Demand Instances
 
-On-demand instances are the most common and cost-effective way to use EC2. Shprt workloads, predictable pricing, and pay by the seconds.
+On-demand instances need no commitment and bill for what you use. They have the **highest rate** (no discount), and suit short or unpredictable workloads that can't be interrupted.
 
 *   Benefit: Flexible pricing.
 *   Payment: Pay for what you use.
@@ -363,7 +363,11 @@ Aurora provides two key endpoints:
 
 Read replicas can be configured with auto-scaling, allowing you to dynamically adjust the number of read replicas (from 1 to 15) based on workload.
 
-Aurora also includes a feature called **backtrack**, which allows you to restore data to any point in time without relying on backups.
+Aurora also includes a feature called **backtrack**, which **rewinds the existing cluster** to an earlier time without restoring to a new one.
+
+*   **Aurora MySQL only**, with a window of up to **72 hours**.
+*   Turn it on when you **create** the cluster or **restore** a snapshot. You can't add it to an existing cluster by modifying it.
+*   ⚠️ **It is not a replacement for backups.**
 
 ### Advanced Concepts of Aurora
 
@@ -417,7 +421,7 @@ Aurora also includes a feature called **backtrack**, which allows you to restore
 
 💡 **Tip:** Manual DB Snapshots can be used to save costs.
 
-Trick: in a stopped RDS database, you will still pay for storage. If you plan on stopping it for a short time, you should snapshot & restore instead.
+Trick: in a stopped RDS database, you still pay for storage, and RDS **starts it again automatically after 7 days**. If you won't need it for a **long** time, consider taking a snapshot, deleting it and restoring later.
 
 #### Aurora Backups 🌟
 
@@ -467,7 +471,9 @@ Benefits:
 To encrypt an already existing unencrypted database:
 
 1.  Take a database snapshot from the unencrypted database. 📸
-2.  Restore the database snapshot as an encrypted database. 🔄
+2.  **RDS DB instance:** **copy** the snapshot **with encryption enabled**, then restore from the encrypted copy. 🔄
+3.  **Aurora:** copying an unencrypted cluster snapshot **can't** encrypt it. Instead, **restore** it into a new encrypted cluster and choose a KMS key. 🔑
+4.  Point the application to the new database.
 
 **Audit Logs**: To track queries and database activity over time, you can enable Audit Logs. 🕵️‍♀️
 
@@ -489,7 +495,7 @@ From an exam perspective, remember these key benefits.
 
 The RDS Proxy is fully serverless and auto-scaling, so you don't need to manage its capacity. It's also highly available across multiple Availability Zones (AZs).
 
-Another advantage of using an RDS Proxy is that it **enforces IAM authentication for your database**. This ensures that **users can only connect to your RDS database instance using IAM**. These credentials can be **securely stored in AWS Secrets Manager**. 🔐
+Another advantage of using an RDS Proxy is that it **can enforce IAM authentication** for clients connecting to the proxy. This is **optional**. Database credentials can be **securely stored in AWS Secrets Manager**. 🔐
 
 **If you need to enforce IAM authentication for your database, consider using RDS Proxy**.
 
@@ -530,7 +536,7 @@ Redis Sorted Sets guarantee both uniqueness and element ordering.
 *   They point a hostname to a specific AWS resource.
     📌 **Example:** `app.mydomain.com` points to `blabla.amazonaws.com`.
 *   Alias records work for **both root domains** and **non-root domains**. This is a key advantage.
-*   Alias records are **free of charge**. 💰
+*   Alias queries **to AWS resources** are **free of charge**. 💰
 *   They have **native health check** capabilities. ✅
 
 Major Difference between CNAME and Alias Records (Exam may test on this)
@@ -629,7 +635,7 @@ Here are some important EBS Snapshot features:
     *   Restoring from the archive tier takes 24 to 72 hours. It's not immediate.
 
 *   **Recycle Bin for EBS Snapshots:** 🗑️
-    *   If you delete an EBS Snapshot, it's moved to the Recycle Bin instead of being permanently deleted.
+    *   If a deleted snapshot is covered by a **Recycle Bin retention rule**, it is kept in the Recycle Bin for that rule's period. ⚠️ **You need the rule first**; don't count on recovery without one.
     *   This allows you to recover from accidental deletions.
     *   You can set the retention period for the Recycle Bin from 1 day to 1 year.
 
@@ -654,7 +660,7 @@ EC2 Instance Stores provide high-performance storage directly attached to the ph
 
 #### Important Considerations:
 
-*   ⚠️ **Ephemeral Storage:** Data on an Instance Store is lost when the EC2 instance is stopped or terminated. It is not a durable, long-term storage solution.
+*   ⚠️ **Ephemeral Storage:** Data on an Instance Store **survives a reboot**, but is lost when the instance is stopped, hibernated or terminated, or if the disk fails. It is not a durable, long-term storage solution.
 *   ⚠️ **Data Loss Risk:** If the underlying server fails, data on the Instance Store will be lost.
 *   🛡️ **Backup Responsibility:** If you use an Instance Store, you are responsible for backing up and replicating the data based on your needs.
 
@@ -1465,7 +1471,7 @@ The solution involves a two-step process using Amazon S3 as an intermediary:
 | NLP (Natural Language Processing) | **Amazon Comprehend** | Amazon Comprehend is a fully managed service that makes it easy to extract insights and relationships from your text data. It can be used for sentiment analysis, entity detection, and more. |
 | Detect and return useful information from unstructured clinical text | **Amazon Comprehend Medical** | Amazon Comprehend Medical uses NLP to identify the useful information from unstructured clinical text. |
 | Build ML Models | **Amazon SageMaker** | Amazon SageMaker is a fully managed service that makes it easy to build, train, and deploy ML models. |
-| Document Search Service | **Amazon Kendra** | Amazon Kendra allows you to extract answers directly from within your documents |
+| Document Search Service | **Amazon Kendra** (⚠️ closed to new customers since 30 Jul 2026) | Amazon Kendra allows you to extract answers directly from within your documents |
 | Machine learning service for building recommendations and personalized experiences | **Amazon Personalize** | Amazon Personalize is a fully managed ML service that builds real-time personalized recommendations (for example, product recommendations) from your user and item data. |
 | Extract text, handwriting, and data from scanned documents | **Amazon Textract** | Amazon Textract is a fully managed service that makes it easy to extract text, handwriting, and data from scanned documents. |
 
@@ -1577,7 +1583,7 @@ AWS Directory Services provides a way to create an Active Directory on AWS. Ther
 
 *   Proxy users to on-premise: Use AD Connector.
 *   Manage users in AWS with MFA: Use AWS Managed AD.
-*   Need a simple AD without on-premise integration: Use Simple AD.
+*   Need a simple AD without on-premise integration: Use Simple AD. (⚠️ Closed to new customers since 30 Jul 2026.)
 
 ---
 
@@ -1585,7 +1591,7 @@ AWS Directory Services provides a way to create an Active Directory on AWS. Ther
 
 | Key | Service | Description |
 | --- | --- | --- |
-| IP Multicast | Transit Gateway | Transit Gateway is the only AWS service that supports IP multicast. |
+| IP Multicast between VPCs | Transit Gateway | Transit Gateway can route multicast traffic between subnets of attached VPCs. |
 
 - 1 AWS region can have 5 VPCs by default (a soft quota — you can ask for more).
 - You can associate up to 5 IPv4 CIDR blocks per VPC by default (one primary + up to 4 secondary).
@@ -1926,9 +1932,9 @@ AWS Backup is a fully managed service that allows you to centrally manage and au
 
 Another crucial feature is **Vault Lock**, which enforces a **WORM** (Write Once Read Many) policy. 🔒
 
-*   Backups stored in a Backup Vault with Vault Lock cannot be deleted. 🚫
+*   AWS Backup Vault Lock stops backups being deleted before their retention period allows. 🚫
 *   Provides an additional layer of defense against accidental or malicious deletion or modification of retention periods.🛡️
-*   Even the root user cannot delete backups when Vault Lock is enabled. 👑
+*   **Compliance mode** after its grace period (at least 3 days): nobody, including root or AWS, can remove the lock. **Governance mode**: users with enough IAM permissions can remove it. 👑
 
 ⚠️ **Warning:** Vault Lock provides strong guarantees on the safety of your backups.
 

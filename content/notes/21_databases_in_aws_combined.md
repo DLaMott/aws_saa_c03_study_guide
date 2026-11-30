@@ -142,6 +142,23 @@ Best for IoT, DevOps, and real-time monitoring use cases.
 💡 **Tip:**  
 Focus on **matching features to use cases**—understanding when and why to use each service is key for the exam.
 
+
+### 🎯 OLTP vs. OLAP
+
+| | **OLTP** | **OLAP** |
+|---|---|---|
+| Work | Many **small transactions** | **Large analytical** queries over lots of data |
+| Example | Fetch or update one order | Average revenue by Region over five years |
+| Typical service | RDS, Aurora, DynamoDB | **Redshift** |
+
+- Clue: "reports are **slowing the production database**" → move that work away. Use a **read replica** for read-only reporting on the same database, or **Redshift** for warehouse-scale analytics.
+
+### 🎯 Ledger Clues and Study Priority
+
+- Older questions: **one owner** needing a verifiable ledger → **QLDB** (retired). **Several parties** without one central authority → **Amazon Managed Blockchain**.
+
+ℹ️ **Study priority:** the SAA-C03 in-scope database list (guide version 1.1, Oct 2026) names Aurora, Aurora Serverless, DocumentDB, DynamoDB, ElastiCache, Keyspaces, Neptune, RDS and Redshift. It **doesn't name QLDB, Timestream or Managed Blockchain**. AWS says the list isn't exhaustive, but study the listed ones first.
+
 ---
 
 ## 2. Amazon RDS Summary
@@ -317,6 +334,9 @@ Amazon ElastiCache is a **fully managed in-memory data store** service that supp
 - Requires **manual integration** with your app logic
 
 ElastiCache is ideal when **speed** and **scalability** are needed and you can adjust your application code accordingly. Be sure to evaluate whether caching logic can be added at the application level when selecting it on the exam.
+
+
+📝 **Note:** ElastiCache also supports the **Valkey** engine. See the ElastiCache section of the RDS, Aurora and ElastiCache chapter for current engines and caching strategies.
 
 ---
 

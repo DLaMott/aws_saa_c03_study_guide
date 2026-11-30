@@ -17,9 +17,9 @@
 - ⚠️ **Messages may be duplicated**
 
 #### FIFO Queue
-- ✅ **Exactly-once delivery**
-- ✅ **First-In-First-Out** ordering
-- ⚠️ **300 messages/second** (with batching: 3,000/second)
+- ✅ **Exactly-once processing** features (removes duplicate **sends** within **5 minutes**); still make consumers **idempotent**
+- ✅ **First-In-First-Out** ordering within a **message group**
+- ⚠️ Without high-throughput mode: **300 messages/second** (**3,000** with batching). **High-throughput mode** supports much more, by Region
 - ✅ **Message groups**: Parallel processing
 
 ### SQS Features
@@ -33,6 +33,17 @@
 - **First 1M requests/month**: FREE
 - **Standard**: $0.40 per million requests
 - **FIFO**: $0.50 per million requests
+
+
+## 🛠️ SQS EXAM MUST-KNOWS
+- **Visibility timeout:** default **30 seconds**, maximum **12 hours**. A message processed twice may mean processing **takes longer than the timeout** → increase or **extend** it. Keep consumers **idempotent**.
+- **Dead-letter queue:** after **maxReceiveCount** receives without deletion, a message can move there for investigation.
+- **Retention:** **4 days** by default, **14 days** maximum.
+- **Message size:** up to **1 MiB** (older questions say **256 KB**). For larger data, store it in **S3** and send a reference.
+- **Long polling** (up to **20 seconds**) reduces empty responses.
+- Scale workers on **backlog per instance**, not just queue length.
+
+---
 
 ---
 
@@ -124,6 +135,11 @@
 - **ETL pipelines**
 - **Human approval** workflows
 
+
+➡️ For delivery retries, archive and replay, see handnote 24. For workflow types, states and error handling, see handnote 19.
+
+---
+
 ---
 
 ## 📡 AMAZON MQ
@@ -168,6 +184,29 @@
 - **SQL queries** on streams — ⚠️ Kinesis Data Analytics for SQL was discontinued on 27 Jan 2026. Use Amazon Managed Service for Apache Flink (renamed from Kinesis Data Analytics for Apache Flink in Aug 2023) or Flink Studio for SQL. Older exam questions may still name it.
 - **Use cases**: Real-time dashboards, alerts
 
+
+## 🌊 KINESIS DATA STREAMS MUST-KNOWS
+- **Retention:** **24 hours** by default, up to **365 days**.
+- **Provisioned shard:** **1 MB/s or 1,000 records/s in**; **2 MB/s out** shared by standard consumers. **Enhanced fan-out** gives each registered consumer its own read throughput.
+- **Ordering** is within a **shard**; the **partition key** chooses the shard.
+
+---
+
+## 🧭 MESSAGING EXAM CLUES
+
+| Need | Choose |
+|---|---|
+| **Queue** work and absorb spikes; consumers **pull** | **SQS** |
+| **Push** one message to many subscribers | **SNS** |
+| Each system gets its own **durable** copy | **SNS → multiple SQS queues** (fan-out) |
+| Several consumers read the same records, or **replay** a stream | **Kinesis Data Streams** |
+| **Load** streaming data into S3, Redshift or OpenSearch with little management | **Amazon Data Firehose** (near real time; **no replay**) |
+| Move an app that uses **JMS, AMQP, MQTT or STOMP** with few code changes | **Amazon MQ** |
+| Filter and **route events**, including from SaaS partners | **EventBridge** |
+| Streaming platform named as **Kafka** | **Amazon MSK** |
+
+---
+
 ---
 
 ## ⚠️ CRITICAL EXAM POINTS
@@ -175,7 +214,7 @@
 1. **SQS**: Message queue, decoupling, pull model
 2. **SNS**: Pub/sub, notifications, push model
 3. **Standard SQS**: Unlimited throughput, may duplicate
-4. **FIFO SQS**: Exactly-once, 300 msg/sec, ordered
+4. **FIFO SQS**: ordered per message group, deduplication; 300 msg/sec (3,000 batched) without high-throughput mode
 5. **SNS Fan-out**: One message to multiple subscribers
 6. **EventBridge**: Event-driven architecture, serverless
 7. **Step Functions**: Workflow orchestration, visual
@@ -203,4 +242,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

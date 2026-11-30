@@ -132,6 +132,9 @@ CloudWatch Metrics allows you to filter by:
 *   Dimension
 *   Resource ID
 
+
+- ⚠️ EC2 default metrics **don't include memory use or disk space used**. Use the **CloudWatch agent** (custom metrics). The built-in disk read and write metrics cover only **instance store** volumes.
+
 ---
 
 ## 3. CloudWatch Logs
@@ -342,6 +345,13 @@ CloudWatch Logs allows you to monitor, store, and access your log files from var
     *   Top 10 transfers by source and destination IP addresses for VPC Flow Logs.
 *   You can export the query results for further analysis or reporting.
 
+
+### 🎯 Log Feature Clues
+
+- **Metric filter:** turns matching log events into a metric you can alarm on, for example counting `ERROR`. **Not retroactive:** it counts only new events.
+- **Subscription filter:** sends matching log events on in **near real time** (for example, to **Kinesis Data Streams, Firehose or Lambda**). Up to **5 per log group**; events can be delivered **more than once**.
+- **Logs Insights:** queries stored logs. **Export to S3** is a batch job, **not** real time.
+
 ---
 
 ## 5. CloudWatch Logs: Live Tail Feature
@@ -486,7 +496,7 @@ Status checks are used to monitor the health of EC2 instances:
 *   System status check: Checks the underlying hardware. ⚙️
 *   Attached EBS status check: Checks the health of attached EBS volumes. 💽
 
-You can define CloudWatch Alarms on these checks. If an alarm is breached, you can initiate an EC2 instance recovery. ⛑️
+You can define CloudWatch Alarms on these checks. The **recover** alarm action uses the **system status check** (`StatusCheckFailed_System`); a failed **instance** status check alone doesn't trigger recovery. It works only on supported instance setups, and **RAM and instance store data are lost**. Many supported instances also have automatic recovery turned on by default. ⛑️
 
 During recovery:
 
@@ -687,6 +697,25 @@ In summary, EventBridge enables you to:
 *   Utilize the Schema Registry.
 *   Leverage resource-based policies for cross-account event bus capabilities.
 
+
+### 🎯 Delivery and Failures
+
+- Targets get events **at least once**, so make them **idempotent**.
+- By default, failed deliveries are retried for up to **24 hours** and **185 attempts**, with increasing delays. If delivery still fails, the event is **dropped** unless you set a **DLQ**.
+- The DLQ is a **standard SQS queue** in the same Region as the rule. Some errors, such as missing permissions or a missing target, **aren't retried**.
+
+### 🎯 EventBridge or SNS or SQS?
+
+| Clue in the question | Choose |
+|---|---|
+| Filter on **event content**; route AWS, **SaaS** or custom events | **EventBridge** |
+| **Archive and replay** events from a bus | **EventBridge** |
+| High-volume **push fan-out**, mobile push or SMS | **SNS** |
+| **Ordering** required for publish/subscribe | **SNS FIFO** (EventBridge doesn't guarantee order) |
+| Buffer work until a consumer is ready | **SQS** |
+
+📝 Archived events can be replayed only to the **event bus they came from**.
+
 ---
 
 ## 10. Amazon EventBridge: A Deep Dive into Rules, Schedules, and Integrations
@@ -810,6 +839,9 @@ Benefits:
 * **Schema Registry**: Simplify schema management and code generation.
 
 Amazon EventBridge is an incredibly versatile tool for automation, integration, and event-driven architecture. Mastering rules and schedules is the best starting point for leveraging its full potential.
+
+
+⚠️ **Current guidance:** EventBridge **scheduled rules are now a legacy feature**. AWS recommends **EventBridge Scheduler** for schedules. Older exam questions may say "EventBridge rule on a schedule."
 
 ---
 
@@ -981,6 +1013,22 @@ In summary:
 *   For long-term retention, log these events to S3 buckets.
 *   Use Athena to analyze the logs stored in S3.
 
+
+### 🎯 Log File Integrity Validation
+
+*   Lets you prove that CloudTrail log files were **not changed or deleted** after delivery.
+*   CloudTrail delivers a **signed digest file** every hour containing hashes of the log files (SHA-256, signed with RSA).
+*   Turn it on for the trail, then **run the validation** with the AWS CLI (`aws cloudtrail validate-logs`) or your own tool. Turning it on doesn't check anything by itself.
+*   To also protect the files from deletion, use **S3 MFA Delete** or **Object Lock**.
+
+
+### 🎯 CloudTrail Must-Knows
+
+- **Event history:** the last **90 days** of **management events**, **per Region**, with no setup. It doesn't show data events.
+- For an ongoing record, create a **trail** that delivers to S3.
+- **Data events** (such as S3 `GetObject` or `DeleteObject`) are **off by default** and cost extra.
+- Clue: "**who deleted the S3 object?**" → CloudTrail **data events** must have been enabled **before** it happened.
+
 ---
 
 ## 13. CloudTrail Overview - Hands On
@@ -1051,6 +1099,26 @@ Let's look at some more 📌 **Examples** of how you can integrate Amazon EventB
 ![Integrating Amazon EventBridge with CloudTrail - Examples](./img/Integrating_Amazon_EventBridge_with_CloudTrail_Examples.png)
 
 As you can see, the possibilities are vast. You now have some initial ideas on how this integration can be used. 🚀
+
+
+## AWS X-Ray
+
+*   **Distributed tracing:** follows one request across services and draws a **trace map**, showing where the latency or errors are.
+*   The application is instrumented to send trace data. Works with services such as Lambda, API Gateway and containers.
+*   Exam signal: "**which microservice** is slowing the request down?"
+*   **Compare:** CloudWatch shows **metrics and logs**, CloudTrail shows **who called which API**, and X-Ray shows **the path of a request**.
+*   ⚠️ **Note (2026):** the X-Ray **SDKs and daemon** are in maintenance mode and reach end of support on **25 Feb 2027**. AWS recommends **OpenTelemetry**. The X-Ray service itself continues.
+
+## Amazon Managed Service for Prometheus and Amazon Managed Grafana
+
+| | Managed Service for Prometheus | Managed Grafana |
+|---|---|---|
+| Job | **Collect, store and query metrics** | **Dashboards and visualization** |
+| Key words | Containers, EKS, Kubernetes, **PromQL** | Grafana, one view of **many data sources** |
+| Details | Serverless; data replicated across 3 AZs; retention 150 days by default, up to 3 years | Sources include CloudWatch, Prometheus, X-Ray and OpenSearch; sign in with IAM Identity Center or SAML |
+
+*   They are often used **together**: Prometheus holds the metrics and Grafana displays them.
+*   **Grafana vs. Amazon Quick (QuickSight):** Grafana is for **operational** dashboards. Quick is for **business intelligence**.
 
 ---
 
@@ -1347,6 +1415,22 @@ Let’s break them down with a helpful analogy using **Elastic Load Balancer (EL
 When preparing for your AWS certification or working with infrastructure, these tools are essential for **visibility, security, and compliance**.
 
 👋 That’s a wrap on this comparison—see you in the next lecture!
+
+
+## 🎯 Monitoring Exam Clues
+
+| Clue in the question | Choose |
+|---|---|
+| Is it slow or unhealthy? Metrics, logs and alarms | **CloudWatch** |
+| **Who** made an API call, and when? | **CloudTrail** |
+| How was a resource configured, and is it **compliant**? | **AWS Config** |
+| Which service in a request path adds **latency**? | **X-Ray** |
+| **Too many alarms** at once | **Composite alarm** |
+| One view of metrics from several **Regions** | **CloudWatch dashboard** |
+
+- AWS Config **records and evaluates** configurations. It **doesn't block changes**, including in proactive evaluation.
+- **Remediation** uses **Systems Manager Automation** documents, run manually or automatically.
+- To **prevent** an action, use controls such as **IAM policies or SCPs**.
 
 ---
 

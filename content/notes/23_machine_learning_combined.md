@@ -422,6 +422,9 @@ You can fine-tune search results based on factors like:
 
 💡 **Tip:** For the exam, remember that Amazon Kendra is the document search service on AWS. 🎯
 
+
+⚠️ **Note (2026):** Amazon Kendra stopped accepting new customers on **30 Jul 2026**. Existing customers can keep using it. It may still appear in exam questions.
+
 ---
 
 ## 10. Amazon Personalize: Real-Time Personalized Recommendations
@@ -456,6 +459,9 @@ Use cases include:
 *   Entertainment platforms 🎬
 
 💡 **Tip:** For the exam, if you encounter a question about a machine learning service for building recommendations and personalized experiences, the answer is likely Amazon Personalize. ✅
+
+
+ℹ️ **Out of exam scope:** Amazon Personalize is on the SAA-C03 out-of-scope list (guide version 1.1).
 
 ---
 
@@ -625,3 +631,11 @@ This ensures that the recorded calls are **compliant with security and privacy r
 </details>
 
 ---
+
+
+---
+
+## 📈 AMAZON FORECAST (OLDER QUESTIONS)
+- Predicts future values from **time-series** data, such as product **demand**
+- ⚠️ **Closed to new customers**; existing customers can keep using it. AWS offers guidance for moving to **SageMaker Canvas**
+- Don't confuse it with **Cost Explorer** (forecasts **AWS spending**) or **predictive scaling** (forecasts capacity demand)

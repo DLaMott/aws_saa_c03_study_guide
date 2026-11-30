@@ -57,7 +57,8 @@ Amazon S3 stores files into **buckets**, which can be thought of as top-level di
 *   Must start with a lowercase letter or number.
 *   Must NOT start with the prefix `xn--`
 *   Must NOT end with the suffix `-s3alias`
-*   Generally, using lowercase letters, numbers, and hyphens is safe.
+*   Use only lowercase letters, numbers, hyphens and periods. No two periods in a row.
+*   Hyphens are the safer choice: AWS recommends avoiding periods except for static website hosting, and buckets that use Transfer Acceleration can't have them.
 
 ### Objects and Keys
 
@@ -108,7 +109,7 @@ Let's walk through creating an S3 bucket and uploading your first objects.
     *   💡 **Tip:** Use a personal naming convention to ensure uniqueness. 📌 **Example:** `stephane-demo-s3-v5`.
     *   If you get an error that the bucket name already exists, you'll need to choose a different name.
 4.  **Object Ownership**: Leave ACLs disabled (recommended for security). ✅
-5.  **Block Public Access**: Keep this enabled to block all public access for maximum security. ✅
+5.  **Block Public Access**: Keep this enabled to block all public access for maximum security. New buckets don't allow public access by default. ✅
 6.  **Bucket Versioning**: Disable bucket versioning for now. We'll cover enabling it later. ✅
 7.  **Tags**: No tags are needed at this stage. ✅
 8.  **Default Encryption**:
@@ -599,9 +600,9 @@ Let's walk through how to set up replication on Amazon S3.
     *   If you delete a file in the origin bucket (which creates a delete marker because versioning is enabled), the delete marker will be replicated to the target bucket.
 
 7.  **Permanent Deletes**:
-    *   If you delete a specific version of a file (permanent delete) in the origin bucket, it will **not** be replicated to the target bucket. Only delete markers are replicated, not the actual deletion of specific versions.
+    *   If you delete a specific version of a file (permanent delete) in the origin bucket, it will **not** be replicated to the target bucket. Delete markers can be replicated if you turn on delete marker replication; deletions of specific versions are never replicated.
 
-💡 **Tip:** Delete markers are replicated, but permanent deletes are not.
+💡 **Tip:** Delete markers are replicated **only if you turn it on**. Permanent deletes are never replicated.
 
 ---
 
@@ -701,6 +702,30 @@ Pricing varies by region (e.g., us-east-1). Review the pricing details on your o
 ![Amazon S3 Pricing](img/s3-pricing.png)
 
 Understanding the names of the classes will help you make sense of their features and pricing.
+
+
+### 🎯 How to Choose a Storage Class
+
+**Ask in this order, then pick the cheapest class that passes:**
+
+1. **How often is it accessed?** Often → Standard. Infrequently → an IA class. Rarely (archive) → a Glacier class. **Unknown or changing → Intelligent-Tiering.**
+2. **How fast must it come back?** Milliseconds rules out Glacier Flexible Retrieval and Deep Archive. Deep Archive's standard retrieval takes about 12 hours.
+3. **How long is it kept?** Minimum billed duration: IA **30 days**, Glacier Instant and Flexible **90**, Deep Archive **180**. For short-lived data, early-deletion charges can make **Standard** the cheapest.
+
+| Clue in the question | Choose |
+|---|---|
+| Can be **re-created**, or is a secondary copy; infrequent access | **One Zone-IA** |
+| Access pattern **unknown or unpredictable** | **Intelligent-Tiering** |
+| **Known** pattern (busy for a while, then rarely used) | A **lifecycle rule** |
+| Archive that must return in **milliseconds** | **Glacier Instant Retrieval** |
+| Archive where **minutes or hours** are acceptable | **Glacier Flexible Retrieval** |
+| Long-term archive where **12 hours or more** is acceptable | **Glacier Deep Archive** |
+
+**Intelligent-Tiering details**
+
+- Charges a monthly **monitoring and automation fee** per monitored object.
+- Objects **under 128 KB** aren't monitored and stay in the Frequent Access tier.
+- Moves objects to Infrequent Access after **30** days without access, and to Archive Instant Access after **90**. Deeper archive tiers are optional.
 
 ---
 
@@ -977,3 +1002,14 @@ If you need **ultra-low-cost, long-term storage with slow retrieval (12–48 hrs
 
 ---
 
+
+
+---
+
+## 🎯 Cost Tip: Batch Small Uploads
+
+*   S3 charges **per request**, as well as for storage. Uploading millions of tiny objects one at a time means millions of paid **PUT** requests.
+*   Where the application allows it, **combine many small records into fewer, larger objects** before uploading. **Amazon Data Firehose** does this by buffering streaming data before writing to S3.
+*   Small objects also cost more in some storage classes: **Standard-IA**, **One Zone-IA** and **Glacier Instant Retrieval** bill at least **128 KB** per object. The Glacier Flexible Retrieval and Deep Archive classes add **40 KB** of overhead per object.
+*   **Trade-off:** batching adds delay, and you can't fetch one record as easily.
+*   Don't confuse this with **multipart upload**, which splits **one large** object into parts.

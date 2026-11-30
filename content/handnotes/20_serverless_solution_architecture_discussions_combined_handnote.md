@@ -147,7 +147,7 @@ S3 Event → Lambda → Process
 ```
 
 ### Caching Strategy
-- **DAX**: DynamoDB reads (sub-ms)
+- **DAX**: cached, eventually consistent DynamoDB reads (microseconds)
 - **API Gateway**: Static API responses
 - **CloudFront**: Static content globally
 

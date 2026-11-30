@@ -34,8 +34,8 @@
 ### Alias Record
 - ✅ **AWS-specific** record type
 - ✅ **Can use for root domain**
-- ✅ **Free** (no queries charged)
-- ✅ **Works with**: ELB, CloudFront, S3, API Gateway, etc.
+- ✅ **Alias queries to AWS resources are free**
+- ✅ **Targets**: ELB, CloudFront, S3 website, API Gateway, etc., **or another record in the same hosted zone** (same type)
 
 ### NS Record
 - **Name Server** records
@@ -72,6 +72,7 @@
 ### Simple Routing
 - **One record** with multiple values
 - **Random selection** from values
+- ⚠️ Multiple values in a simple record are **not health checked**
 - ✅ **Use case**: Single region, multiple IPs
 
 ### Weighted Routing
@@ -82,7 +83,7 @@
 
 ### Latency-Based Routing (LBR)
 - **Route to region** with lowest latency
-- **Based on user location**
+- Based on AWS **latency measurements**, **not** simply geographic distance
 - ✅ **Use case**: Multi-region applications
 
 ### Failover Routing
@@ -103,14 +104,34 @@
 - ✅ **Use case**: Fine-grained traffic control
 
 ### Multivalue Answer Routing
-- **Multiple healthy records** returned
-- **Random selection** from healthy records
-- ✅ **Use case**: Simple load balancing, high availability
+- Returns **up to 8 healthy** records
+- Use health checks: a record without one is treated as healthy
+- ✅ **Use case**: DNS-level availability and load sharing
+- ⚠️ **Not a substitute for a load balancer**
 
 ### IP-Based Routing
 - **Route based on user's IP address**
 - **CIDR blocks** mapped to endpoints
 - ✅ **Use case**: Route to specific endpoints based on IP
+
+
+## 🧭 ROUTING POLICY EXAM CLUES
+
+| Clue in the question | Policy |
+|---|---|
+| Split traffic by **percentage**; A/B or canary test | **Weighted** |
+| **Fastest** Region for each user | **Latency** |
+| **Active-passive** disaster recovery | **Failover** + health check |
+| Content or compliance rules **by user location** | **Geolocation** |
+| Shift traffic between locations with a **bias** | **Geoproximity** |
+| Route by the client's **IP range (CIDR)** | **IP-based** |
+| Return **up to 8 healthy** answers | **Multivalue answer** |
+
+- **Latency** is about **performance**. **Geolocation** is a **rule** about where the user is.
+- **Geolocation:** create a **default** record. Without one, unmatched users get **no answer**.
+- **Geoproximity:** a **positive** bias grows a resource's area; a **negative** bias shrinks it.
+
+---
 
 ---
 
@@ -128,16 +149,31 @@
 - **CLOUDWATCH ALARM**: Based on CloudWatch metric
 
 ### Health Check Configuration
-- **Interval**: 10 or 30 seconds
+- **Request interval**: 30 seconds (standard) or 10 seconds (fast)
 - **Failure threshold**: 1-10 consecutive failures
-- **Request interval**: 10 or 30 seconds
+- **HTTP/HTTPS healthy**: **2xx or 3xx** response
 - **Health check regions**: 3+ regions (recommended)
 
 ### Calculated Health Checks
-- **Combine multiple** health checks
-- **Child health checks** (must pass)
-- **Health check regions**: 3+ regions
+- **Combine** child health checks (can't include other calculated checks)
+- Healthy when **all** pass (AND), **any one** passes (OR), or **at least X of Y** pass
+- About **250+ children** (AWS pages say 255 or 256)
 - ✅ **Use case**: Complex health evaluation
+
+
+## 🔒 HEALTH CHECKS FOR PRIVATE RESOURCES
+- Standard Route 53 health checkers are **outside your VPC** and can't reach private IP addresses.
+- **Classic exam answer:** a **CloudWatch alarm** on the private resource, and a health check based on that alarm.
+- ℹ️ AWS now also offers **private endpoint health checks** that run from a source in your VPC. Older questions expect the CloudWatch method.
+
+---
+
+## 🌎 FAILOVER CHOICES
+- **Load balancer:** routes around unhealthy targets in a Region.
+- **Route 53 failover:** can direct users to another Region or site, but **DNS caching (TTL)** can delay it.
+- Need **static IPs** and failover that **doesn't depend on DNS changes** → **AWS Global Accelerator**.
+
+---
 
 ---
 
@@ -184,6 +220,18 @@
 2. Associate with **VPC**
 3. Create **private records**
 
+
+## 🌉 HYBRID DNS (RESOLVER ENDPOINTS)
+
+| Endpoint | DNS query direction | Example |
+|---|---|---|
+| **Inbound** | **Into** your VPC (from on premises or another VPC) | On-premises servers resolve AWS private names |
+| **Outbound** | **Out of** your VPC | VPC resources resolve on-premises names, using forwarding rules |
+
+- AWS now calls this service **Route 53 VPC Resolver** (formerly Route 53 Resolver).
+
+---
+
 ---
 
 ## 💰 ROUTE 53 PRICING
@@ -200,14 +248,14 @@
 - **Advanced**: Additional charges
 
 ### Alias Records
-- ✅ **FREE** (no query charges)
+- ✅ **FREE** for alias queries **to AWS resources**
 
 ---
 
 ## ⚠️ CRITICAL EXAM POINTS
 
 1. **Route 53 is global** - not region-specific
-2. **Alias records** - Free, can use for root domain, AWS services only
+2. **Alias records** - Free for AWS resource targets, work at the root domain, can also point to a record in the same zone
 3. **CNAME** - Cannot use for root domain (use Alias instead)
 4. **Health checks** - Monitor endpoint health, automatic failover
 5. **Weighted routing** - Distribute traffic by weights (testing, migration)
@@ -238,4 +286,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

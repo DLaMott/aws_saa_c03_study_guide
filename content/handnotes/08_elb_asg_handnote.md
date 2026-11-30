@@ -40,7 +40,7 @@
 
 | Type | Layer | Protocols | Use Case |
 |------|-------|-----------|----------|
-| **CLB** (Classic) | 4 & 7 | HTTP, HTTPS, TCP, SSL | ⚠️ Deprecated |
+| **CLB** (Classic) | 4 & 7 | HTTP, HTTPS, TCP, SSL | ⚠️ Previous generation; migrate |
 | **ALB** (Application) | 7 | HTTP, HTTPS, WebSocket | HTTP-based apps, microservices |
 | **NLB** (Network) | 4 | TCP, TLS, UDP | High performance, static IPs |
 | **GWLB** (Gateway) | 3 | IP | Third-party network appliances |
@@ -57,7 +57,7 @@
 - ✅ **Layer 7** (HTTP/HTTPS)
 - ✅ **Target Groups**: EC2, ECS, Lambda, IP addresses
 - ✅ **Advanced Routing**: Path, hostname, query strings, headers
-- ✅ **HTTP/2 & WebSocket** support
+- ✅ **HTTP/2, gRPC & WebSocket** support (gRPC needs an HTTPS listener)
 - ✅ **Redirects** (HTTP → HTTPS)
 - ✅ **Fixed hostname**: `XX.region.elb.amazonaws.com`
 
@@ -104,6 +104,28 @@
 - **NLB**: Provides fixed IPs
 - **ALB**: Provides HTTP routing
 - **Combination**: Best of both worlds
+
+
+## 🧭 LOAD BALANCER EXAM CLUES
+
+| Clue in the question | Choose |
+|---|---|
+| Route by **path, host or header**; **Lambda** targets | **ALB** |
+| Attach **AWS WAF** to a load balancer | **ALB** (not NLB) |
+| **UDP**, millions of requests, very low latency | **NLB** |
+| **Static or Elastic IPs** for allow lists | **NLB** |
+| Static IPs **and** HTTP routing | **NLB in front of an ALB** (or **Global Accelerator** in front of the ALB) |
+| Third-party firewall or intrusion detection appliances | **GWLB** |
+| Offer a service through **PrivateLink** | **NLB** or **GWLB** behind the endpoint service |
+
+### Client IP
+- **ALB:** read the client IP from **`X-Forwarded-For`**.
+- **NLB:** can **preserve the client source IP**. It's on for **instance** targets, and **off by default for IP targets using TCP or TLS** (always on for UDP IP targets). Some network paths, such as PrivateLink, don't preserve it.
+
+### NLB Security Groups
+- An NLB can have **security groups**, but only if you add one **when you create it**. You can change them later.
+
+---
 
 ---
 
@@ -155,7 +177,8 @@
 ## 🔄 CROSS-ZONE LOAD BALANCING
 
 ### ALB
-- ✅ **Always enabled** (cannot disable)
+- ✅ **Always on at the load balancer level**
+- ℹ️ Can be turned **off for a target group**
 - ✅ No additional cost
 
 ### NLB
@@ -164,7 +187,7 @@
 - ✅ Enable for better load distribution
 
 ### CLB
-- ⚠️ **Disabled by default**
+- ⚠️ Default depends on how it's created: **off** with the API or CLI; **selected by default** in the console
 - ✅ Free if enabled
 
 ---
@@ -186,7 +209,7 @@
 
 ### Purpose
 - Allow **in-flight requests to complete** before instance removed
-- **1-3600 seconds** (default: 300 seconds)
+- **0-3600 seconds** (default: 300; **0** turns it off)
 
 ### How It Works
 1. Instance marked unhealthy
@@ -205,7 +228,7 @@
 - **Replace unhealthy instances**
 
 ### Components
-- **Launch Template/Configuration**: AMI, instance type, security groups, user data
+- **Launch Template**: AMI, instance type, security groups, user data (launch **configurations** are legacy; accounts created since 1 Oct 2024 can't create them)
 - **Min Size**: Minimum number of instances
 - **Max Size**: Maximum number of instances
 - **Desired Capacity**: Target number of instances
@@ -225,6 +248,10 @@
 - Scale at specific times
 - Example: Scale up at 9 AM, scale down at 5 PM
 
+#### Predictive Scaling
+- **Forecasts** load from past patterns and adds capacity **ahead of time**
+- Best for **repeating** patterns
+
 ### Scaling Cooldowns
 - **Default Cooldown**: 300 seconds (simple scaling only; target tracking and step scaling use instance warm-up)
 - Prevents rapid scaling up/down
@@ -240,15 +267,51 @@
 - **Terminating**: Actions before instance terminates
 - Use with: **Lambda, SNS, SQS**
 
+
+
+## 🩺 ASG HEALTH CHECK TRAP
+- By default an Auto Scaling group uses **EC2** health checks and **ignores load balancer health checks**.
+- ⚠️ **Clue:** "the load balancer marks instances unhealthy, but they aren't replaced" → **turn on ELB health checks** for the group.
+- The **health check grace period** gives a new instance time to start. Default: **300 seconds** in the console, **0** with the CLI or SDK.
+
+---
+
+## 📬 SCALING ON AN SQS QUEUE
+- To scale workers on queued jobs, use **backlog per instance**: messages waiting (`ApproximateNumberOfMessages`) ÷ **InService** instances.
+- Use it with **target tracking**. Target = acceptable delay ÷ average processing time per message.
+- Example: 10 seconds acceptable ÷ 0.1 seconds per message = **100 messages per instance**.
+- Queue length alone **ignores how many instances you already have**.
+
+---
+
+## 🏗️ WHO HANDLES WHICH FAILURE?
+
+| Failure | Handled by |
+|---|---|
+| An instance or target is unhealthy | **Load balancer** stops sending it traffic |
+| An instance must be replaced | **Auto Scaling group** |
+| A whole Region or site fails | **Route 53 failover** (affected by DNS caching) |
+
+---
+
+## ✂️ DEFAULT SCALE-IN (TERMINATION) ORDER
+1. Zone with the **most instances**
+2. **Outdated** launch configuration or template version
+3. **Closest to the next billing hour**, then random
+
+- Mixed instances groups first follow the allocation strategy
+
+---
+
 ---
 
 ## ⚠️ CRITICAL EXAM POINTS
 
-1. **ALB**: Layer 7, HTTP/HTTPS, advanced routing, always cross-zone enabled
+1. **ALB**: Layer 7, HTTP/HTTPS, advanced routing, cross-zone on at load balancer level
 2. **NLB**: Layer 4, TCP/UDP, static IPs, cross-zone disabled by default ($)
 3. **GWLB**: Layer 3, IP protocol, GENEVE port 6081, network appliances
 4. **Sticky Sessions**: Can cause load imbalance
-5. **Cross-Zone**: ALB always on, NLB off by default ($)
+5. **Cross-Zone**: ALB on (can be off per target group), NLB and GWLB off by default ($)
 6. **Target Groups**: ALB (EC2, ECS, Lambda, IP), NLB (EC2, IP, ALB — no Lambda)
 7. **Health Checks**: Required for load balancers to work
 8. **ASG**: Min/Max/Desired capacity, scaling policies, health checks
@@ -263,7 +326,7 @@
 - **HTTP/HTTPS apps**: ALB
 - **High performance, static IPs**: NLB
 - **Network appliances**: GWLB
-- **Legacy apps**: CLB (deprecated)
+- **CLB**: previous generation; AWS recommends migrating (rarely the right exam answer for new designs)
 
 ### ASG Best Practices
 - Use **multiple AZs** for high availability
@@ -282,4 +345,3 @@ Internet → ALB (SG: Allow 80/443 from 0.0.0.0/0)
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

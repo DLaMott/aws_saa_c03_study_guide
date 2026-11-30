@@ -203,7 +203,7 @@ Here are some important EBS Snapshot features:
     *   Restoring from the archive tier takes 24 to 72 hours. It's not immediate.
 
 *   **Recycle Bin for EBS Snapshots:** 🗑️
-    *   If you delete an EBS Snapshot, it's moved to the Recycle Bin instead of being permanently deleted.
+    *   If a deleted snapshot is covered by a **Recycle Bin retention rule**, it is kept in the Recycle Bin for that rule's period. ⚠️ **You need the rule first**; don't count on recovery without one.
     *   This allows you to recover from accidental deletions.
     *   You can set the retention period for the Recycle Bin from 1 day to 1 year.
 
@@ -276,6 +276,19 @@ The Recycle Bin protects your EBS snapshots and AMIs from accidental deletion.
 2.  Before deleting, you can move the Storage Tier by Archiving a snapshot.
 3.  This moves the snapshot to a lower pricing level.
 4.  ⚠️ **Warning:** Restoring an archived snapshot can take 24-72 hours.
+
+
+### 🎯 Amazon Data Lifecycle Manager (DLM)
+
+*   Automates the **creation, retention and deletion** of **EBS snapshots** and **EBS-backed AMIs** on a schedule, using lifecycle policies.
+*   Can copy backups to other Regions or accounts for disaster recovery.
+*   It only manages snapshots and AMIs that it creates.
+*   **DLM or AWS Backup?** DLM is for EBS snapshots and AMIs. **AWS Backup** manages backups centrally across many services.
+
+
+### 🎯 Archived Snapshots
+
+- Archived snapshots have a **90-day minimum** and must be restored before you can create a volume from them.
 
 ---
 
@@ -433,7 +446,7 @@ EC2 Instance Store is the name of the hardware, the hard drive attached to the p
 
 ### Important Considerations:
 
-*   ⚠️ **Ephemeral Storage:** Data on an Instance Store is lost when the EC2 instance is stopped or terminated. It is not a durable, long-term storage solution.
+*   ⚠️ **Ephemeral Storage:** Data on an Instance Store **survives a reboot**, but is lost when the instance is stopped, hibernated or terminated, or if the disk fails. It is not a durable, long-term storage solution.
 *   ⚠️ **Data Loss Risk:** If the underlying server fails, data on the Instance Store will be lost.
 *   🛡️ **Backup Responsibility:** If you use an Instance Store, you are responsible for backing up and replicating the data based on your needs.
 
@@ -573,6 +586,33 @@ These are designed for critical business applications that require sustained IOP
 
 📝 **Note:** If you need more than 32,000 IOPS, you need EC2 Nitro instances with io1, io2 or gp3 volumes (gp3 now goes up to 80,000 IOPS).
 
+
+### 🎯 Choosing Storage in an Exam Question
+
+**First ask what kind of work it is:**
+
+- **IOPS** = many **small, random** reads and writes (databases, boot volumes) → **SSD**
+- **Throughput** = **large, sequential** reads and writes (logs, big data) → **HDD**, which **can't boot**
+
+| Need | Choose |
+|---|---|
+| General SSD, up to **80,000 IOPS** per volume | **gp3** |
+| More than 80,000 IOPS, or consistent, mission-critical performance | **io2 Block Express** (up to 256,000) |
+| Frequently accessed sequential data | **st1** |
+| Cold sequential data at the lowest EBS cost | **sc1** |
+| More IOPS **without adding storage** (on gp2 today) | **Change to gp3** |
+| Temporary data needing the fastest local storage | **Instance store** |
+| Very high IOPS and data **must persist** | **io2 Block Express**, not instance store |
+| Many Linux instances share files across AZs | **EFS** |
+| Shared **Windows** files (SMB, Active Directory) | **FSx for Windows File Server** (EFS doesn't support Windows) |
+
+⚠️ **Older exam questions** use **16,000 IOPS** as the gp3 limit: above that, they expect io1 or io2.
+
+### 🎯 Changing a Live Volume
+
+- **Elastic Volumes:** on supported instances, change a volume's **type, size or performance while it's in use** (for example, gp2 to gp3).
+- You can **increase** size but **can't decrease** it.
+
 ---
 
 ## 9. Multi-Attach Feature of EBS Volumes
@@ -597,6 +637,9 @@ This feature is exclusively available for the `io1` and `io2` families of EBS vo
 *   The Multi-Attach feature is only available within a single Availability Zone. You cannot attach an EBS volume from one AZ to another.
 *   ⚠️ **Warning:** A maximum of **16 EC2 instances** can be attached to the same volume at a time. **Remember this number for the exam!**
 *   To use Multi-Attach, you must use a cluster-aware file system. This is different from standard file systems like XFS or EXT4. 📝 **Note:** This is an important detail to consider when implementing this feature.
+
+
+📝 **Note:** Multi-Attach works only with **Nitro** instances, can't be used for a **boot** volume, and on Windows supports **io2** only.
 
 ---
 
@@ -670,6 +713,12 @@ You can directly create an encrypted EBS volume from an unencrypted snapshot:
 
 1.  Delete all snapshots by typing "delete" to confirm.
 2.  Delete all EBS volumes.
+
+
+### 🎯 Encryption by Default
+
+- **Encryption by default** is set **per Region**. It applies to new volumes and snapshot copies, and **doesn't change existing** ones.
+- An existing unencrypted volume **can't be encrypted in place**: use a snapshot to create an encrypted volume.
 
 ---
 
@@ -755,6 +804,9 @@ Files in EFS Standard that haven't been accessed for 60 days can be automaticall
 *   **One Zone:** Cheaper option for development, residing in a single Availability Zone with backups. Compatible with the IA storage tier (EFS One Zone-IA). 📍
 
 💡 **Tip:** Using the right EFS storage classes can result in up to 90% cost savings. 💰
+
+
+📝 **Note:** **Elastic** is the default and recommended throughput mode for spiky or unpredictable workloads. With lifecycle management, the defaults move files to **IA after 30 days** and to **Archive after 90 days** without access. Moving files back to Standard on access is off by default.
 
 ---
 

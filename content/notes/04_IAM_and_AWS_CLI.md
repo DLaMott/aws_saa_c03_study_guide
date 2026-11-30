@@ -81,6 +81,22 @@ IAM, or Identity and Access Management, is a global service in AWS that allows y
 - This helps to prevent accidental misuse of resources and improves security.
 - 💡 **Tip:** Avoid giving users more permissions than necessary.
 
+
+## 🤝 The AWS Shared Responsibility Model
+
+*   **AWS** is responsible for security **of** the cloud: facilities, hardware, networking and the software that runs AWS services.
+*   **You** are responsible for security **in** the cloud. How much that includes **depends on the service**.
+
+| Service | AWS handles | You handle |
+|---|---|---|
+| **EC2** | Physical infrastructure and virtualization | **Guest OS patching**, applications, security groups, IAM, your data |
+| **RDS** | Also the database host OS and engine software patching | Database users, network access, encryption settings, your data, maintenance choices |
+| **S3, DynamoDB** | Also the operating system and platform | Your **data**, access policies and IAM, encryption options |
+| **Lambda** | Also the servers, OS and runtime platform | Your **code and its dependencies**, IAM role, data and configuration |
+
+*   **Patching is shared:** AWS patches its infrastructure; you patch what you control, such as the guest OS on EC2.
+*   The more **managed** the service, the more AWS handles. **Your data and access permissions are always your job.**
+
 ---
 
 ## 2. Creating IAM Users in AWS

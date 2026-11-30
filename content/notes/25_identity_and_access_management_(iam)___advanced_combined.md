@@ -144,6 +144,16 @@ Consider a root OU with full AWS access. Underneath, there are Sandbox, Workload
 }
 ```
 
+
+### 🎯 SCP Exam Rules
+
+- ⚠️ SCPs **never grant permissions**. They set the **maximum**; the identity still needs an allow from a permissions policy.
+- Affect users and roles in member accounts, **including the root user** (AWS lists a few exceptions) and **delegated administrator** accounts.
+- **Don't** restrict the **management account** or **service-linked roles**. Keep workloads out of the management account.
+- **Don't** restrict principals from **outside the organization**, even when your resource policy grants them access.
+- **Admin in a member account but "Access Denied"** → check the **SCPs** (and other policies that can deny).
+- **RCPs (resource control policies):** limit the maximum access to **resources** of supported services in member accounts, including requests from **outside** the organization. They also grant nothing.
+
 ---
 
 ## 2. Organizations - Hands On
@@ -184,7 +194,8 @@ Email: aws-child-account@stephanemaarek.com
 ````
 
 * Once the invitation is sent, it appears in the **Invitations** section of the child account.
-* Accepting the invitation gives the **organization full control** of the account.
+* Accepting the invitation makes the account part of the organization. It does **not** automatically create an admin access role.
+* **Created** accounts get the **`OrganizationAccountAccessRole`** role (default name) automatically. **Invited** accounts don't; create the role yourself if you need it.
 * The child account becomes part of the organization.
 
 ### ✅ Organizing Accounts with OUs
@@ -288,10 +299,10 @@ AWS Organizations supports a special type of policy called a **Tag Policy**. The
 * You define **tag keys** and their allowed values.
 * These policies enforce restrictions on how tags can be applied to resources across accounts.
 * They help prevent non-compliant tagging operations on supported services and resources.
-* Important: tag policies don’t affect resources that have **no tags**.
+* Important: tag policies don’t evaluate resources that have **no tags**.
 
 📌 **Example:**
-If your organization requires a `Project` tag with values like `Finance`, `HR`, or `IT`, you can enforce this rule using a tag policy.
+If your organization wants the values of a `Project` tag limited to `Finance`, `HR`, or `IT`, you can use a tag policy. Enforcement can block non-compliant tagging operations on specified resource types, but basic enforcement **doesn't require the tag to exist**.
 
 ```json
 {
@@ -559,6 +570,20 @@ Here's a summary of common services and their typical integration method with Ev
 
 ⚠️ **Warning:** While Kinesis Data Streams supports resource-based policies, EventBridge currently uses IAM roles.
 
+
+### 🎯 Third-Party Access and `ExternalId`
+
+When you let another company (such as a monitoring vendor) assume a role in your account:
+
+*   Create a **cross-account IAM role** instead of giving them access keys.
+*   In the role's **trust policy**, require their **`ExternalId`** with a `StringEquals` condition on `sts:ExternalId`.
+*   This prevents the **confused deputy problem**: another customer of the same vendor tricking the vendor into using **your** role.
+*   The **third party generates** the ID, unique for each customer. It is not treated as a secret.
+
+```json
+"Condition": { "StringEquals": { "sts:ExternalId": "ID-from-the-vendor" } }
+```
+
 ---
 
 ## 5. IAM Permission Boundaries
@@ -614,17 +639,18 @@ The IAM Policy Evaluation Logic determines whether an action is allowed or denie
 
 ![IAM Policy Evaluation Logic](./img/iam-policy-evaluation-logic.png)
 
-The evaluation process involves several steps:
+📝 **Note:** the diagram is simplified. Use the rules below for same-account and cross-account differences.
 
-1.  **Explicit Deny:** If there's an explicit deny in any policy, the action is denied.
-2.  **Organizations RCP (Resource Control Policy, added Nov 2024):** Is there an allow? If not, the action is denied. RCPs limit what can be done *on resources* in the account.
-3.  **Organizations SCP:** Is there an allow? If not, the action is denied (implicit deny).
-4.  **Resource-Based Policy:** (e.g., S3 bucket policies, SQS policies). Is there an allow? If not, continue to the next step.
-5.  **Identity-Based Policy:** (attached to users, groups, or roles). Is there an allow? If not, continue to the next step.
-6.  **IAM Permission Boundaries:** Is the action within the boundary? If not, the action is denied.
-7.  **Session Policies:** (related to STS).
+How a request is decided:
 
-Only if **all** applicable policies allow the action (and no policy explicitly denies it) will the action be permitted.
+1. Start with **deny** (implicit deny). Something must allow the request. (The account's **root user** starts with full access.)
+2. An **explicit deny** in any applicable policy **always wins**.
+3. **Same account:** an allow in an **identity-based OR resource-based** policy is generally enough.
+4. **Cross-account:** need **both** an identity-based allow in the caller's account **and** a resource-side allow.
+5. **Limits** such as SCPs, RCPs, permission boundaries and session policies can still block access. They don't grant access.
+
+- ⚠️ **Exceptions:** a **role trust policy** and a **KMS key policy** must allow the access in their own right; an identity policy alone isn't enough.
+- Some advanced cases, depending on **which principal ARN** a resource policy names, aren't limited by a boundary's or session policy's missing allow. An explicit deny still wins.
 
 Resources:- [Policy Evaluation Logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
 
@@ -791,7 +817,7 @@ This allows you to create your own Active Directory in AWS.
 *   It supports multi-factor authentication (MFA).
 *   You can create a trust connection with your on-premise AD.
 
-This trust relationship is two-way: AWS trusts the on-premise AD, and the on-premise AD trusts AWS. This allows users to be shared between the on-premise Active Directory and AWS. If a user authenticates using an account not managed by AWS, it can look up the account in the on-premise Active Directory, and vice versa.
+The trust can be **one-way or two-way**, depending on what you need. With a two-way trust, AWS trusts the on-premise AD, and the on-premise AD trusts AWS. This allows users to be shared between the on-premise Active Directory and AWS. If a user authenticates using an account not managed by AWS, it can look up the account in the on-premise Active Directory, and vice versa.
 
 ### 2. AD Connector
 
@@ -839,6 +865,9 @@ However, if you have a self-managed directory (e.g., on-premises), you have two 
 
 The choice between these options depends on whether you want to manage users within the cloud on Active Directory in the cloud. If so, the first solution is better. If you only want to proxy API calls, the second solution could be a fit, although with potentially more latency.
 
+
+⚠️ **Note (2026):** **Simple AD** stopped accepting new customers on **30 Jul 2026**. Existing customers can keep using it. It may still appear in exam questions.
+
 ---
 
 ## 8. AWS Directory Services
@@ -856,16 +885,36 @@ We have four main options, but it's important to 📝 **Note:** that the fourth 
 
 2.  **Simple AD:** This is a standalone managed directory with an Active Directory-compatible API. However, it cannot be connected to your on-premise Active Directory. 🚫
 
-3.  **AD Connector:** This acts as a proxy, redirecting directory requests to your existing on-premise Microsoft Active Directory. ➡️ It comes in two sizes:
-
-    *   Connector for up to 500 users.
-    *   Connector for up to 5,000 users.
+3.  **AD Connector:** This acts as a proxy, redirecting directory requests to your existing on-premise Microsoft Active Directory. ➡️ It comes in **Small** and **Large** sizes. AWS says there are **no enforced** user or connection limits. (Older material says 500 and 5,000 users.)
 
 To summarize:
 
 *   AWS Managed Microsoft AD supports MFA. ✅
 *   Simple AD is a standalone directory. 🧍
 *   AD Connector is a proxy. 📡
+
+
+### 🎯 Compare the Directory Options
+
+| | **AWS Managed Microsoft AD** | **AD Connector** | **Simple AD** |
+|---|---|---|---|
+| What it is | **Real Microsoft AD** in AWS | **Proxy** to your existing AD | **Samba**-based, AD-compatible |
+| Directory data cached or stored in AWS | Yes | Redirects requests **without caching** directory information | Yes |
+| **Trust** with other AD domains | **Yes** | Not a trusting directory; it connects to your AD | **No** |
+| **MFA** | Yes, with a **RADIUS** server | Yes, with your **RADIUS** setup | **No** |
+| **RDS for SQL Server** | **Yes** | **No** | **No** |
+| **FSx for Windows** | **Yes** | **No** | **No** |
+| **WorkSpaces** | Yes | Yes | Yes |
+| **IAM Identity Center** | Yes | Yes | **No** |
+
+### 🎯 Directory Exam Clues
+
+- "**Keep identities on premises**" for supported AWS applications → **AD Connector**.
+- "**Full Microsoft AD** in AWS" or a **trust** with on-premises AD → **AWS Managed Microsoft AD**.
+- **FSx for Windows** can use **AWS Managed Microsoft AD** or join your **self-managed AD** (with the required network connectivity). It **can't use AD Connector**.
+- An AD **trust doesn't mean users are copied** into the AWS directory.
+- AWS Managed Microsoft AD creates domain controllers in **two AZs**. **Multi-Region replication** needs the **Enterprise** edition.
+- **Simple AD** is closed to new customers; recognize it in older questions.
 
 ---
 
@@ -888,7 +937,7 @@ Let's dive into **AWS Control Tower**, a service that makes it easy to set up an
 1. **Quick setup** of multi-account environments in just a few clicks.
 2. **Pre-configured settings** and security policies applied automatically.
 3. **Ongoing policy management** via **guardrails**.
-4. Detect and automatically remediate policy violations.
+4. Block or detect policy violations (set up remediation separately where needed).
 5. Monitor overall **compliance** across all accounts using an interactive dashboard.
 
 > 📝 Note: Control Tower builds **on top of AWS Organizations**.
@@ -900,7 +949,8 @@ Guardrails are **governance rules** that help ensure your accounts stay secure a
 #### 1. **Preventive Guardrails** 🔒
 - **Restrict behavior** before it happens.
 - Implemented via **Service Control Policies (SCPs)**.
-- Applied across all member accounts.
+- Applied to the OUs where the control is enabled.
+- Can also be built with **RCPs** or **declarative policies**.
 - 📌 Example: Restrict all accounts to only operate in `us-east-1` and `eu-west-2`.
 
 💡 **Tip**: Preventive guardrails enforce hard boundaries to ensure compliance.
@@ -912,7 +962,7 @@ Guardrails are **governance rules** that help ensure your accounts stay secure a
 - 📌 Example: Detect **untagged resources**.
 
 ⚙️ How it works:
-- Control Tower enables AWS Config in all member accounts.
+- Control Tower enables AWS Config in the accounts it enrolls.
 - Config evaluates rules continuously.
 - If a resource violates compliance:
   - Triggers an **SNS topic** to alert admins.
@@ -927,7 +977,16 @@ Guardrails are **governance rules** that help ensure your accounts stay secure a
 - **Preventive guardrails** use SCPs to restrict actions.
 - **Detective guardrails** use AWS Config to monitor and report violations.
 - **Proactive controls** use CloudFormation hooks to check resources *before* a CloudFormation stack creates or updates them.
-- Supports **automated remediation** for faster compliance resolution.
+- You can build **remediation** around findings.
+
+| Control type | What it does | Built with |
+|---|---|---|
+| **Preventive** | **Blocks** disallowed actions | SCPs, RCPs or declarative policies |
+| **Detective** | **Flags** noncompliant resources | **AWS Config rules** |
+| **Proactive** | Checks **before CloudFormation** creates resources | **CloudFormation hooks** |
+
+- Controls apply to **OUs** and the accounts in them. Preventive controls **don't restrict the management account**.
+- **Account Factory:** creates **new, standardized accounts**. Existing accounts in the organization can also be **enrolled** (prerequisites apply).
 
 This gives you a centralized, secure, and scalable way to manage all your AWS accounts effectively.
 
@@ -962,7 +1021,7 @@ This gives you a centralized, secure, and scalable way to manage all your AWS ac
 
 ### AWS Resource Access Manager (RAM)
 
-AWS Resource Access Manager (RAM) is a service that enables you to easily and securely share AWS resources with any AWS account or within your AWS Organization. You can share AWS Transit Gateways, Subnets, AWS License Manager configurations, and Amazon Route 53 Resolver rules resources with RAM.
+AWS Resource Access Manager (RAM) is a service that enables you to easily and securely share AWS resources with any AWS account or within your AWS Organization. You can share AWS Transit Gateways, Subnets, AWS License Manager configurations, and Amazon Route 53 Resolver rules resources with RAM. Which accounts you can share with depends on the resource; **subnets** are limited to your organization.
 
 Many organizations use multiple accounts to create administrative or billing isolation, and limit the impact of errors. RAM eliminates the need to create duplicate resources in multiple accounts, reducing the operational overhead of managing those resources in every single account you own. You can create resources centrally in a multi-account environment, and use RAM to share those resources across accounts in three simple steps: create a Resource Share, specify resources, and specify accounts. RAM is available to you at no additional charge.
 
@@ -973,3 +1032,27 @@ Many organizations use multiple accounts to create administrative or billing iso
 You can procure AWS resources centrally, and use RAM to share resources such as subnets or License Manager configurations with other accounts. This eliminates the need to provision duplicate resources in every account in a multi-account environment, reducing the operational overhead of managing those resources in every account.
 
 ---
+
+
+### 🎯 RAM Sharing Rules
+
+| Resource | Can share with |
+|---|---|
+| **VPC subnets** | Accounts in the **same organization** only |
+| **Transit Gateway** | Other AWS accounts, including outside the organization |
+| **Route 53 Resolver rules** | Other AWS accounts, including outside the organization |
+
+- Shared VPC: the **owner** manages the VPC, subnets, route tables, NACLs and gateways. **Participants** manage **their own** resources, such as EC2 instances and security groups.
+- You can't share **default subnets**.
+
+### 🎯 Multi-Account Exam Clues
+
+| Clue in the question | Choose |
+|---|---|
+| One bill and combined usage discounts | **Organizations consolidated billing** |
+| Block actions across accounts or an OU | **SCP** |
+| Limit outside access to your organization's resources | **RCP** |
+| Set up a **governed multi-account environment** | **Control Tower** |
+| Self-service standard new accounts | **Account Factory** |
+| Many accounts use the **same subnets** | **RAM** (VPC sharing) |
+| Require a tag **when a resource is created** | **SCP** with a tag condition (supported actions) |

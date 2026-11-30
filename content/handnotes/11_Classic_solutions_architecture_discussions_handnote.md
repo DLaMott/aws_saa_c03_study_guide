@@ -137,7 +137,7 @@
 - ✅ **Infrastructure management**: AWS handles it
 - ✅ **Scaling**: Automatic
 - ✅ **Monitoring**: Built-in CloudWatch integration
-- ✅ **Updates**: Zero-downtime deployments
+- ✅ **Updates**: several deployment policies; **All at once causes downtime**
 
 ### Components
 - **Application**: Collection of environments
@@ -149,6 +149,56 @@
 - **Service Role**: For Elastic Beanstalk service (manages resources)
 - **Instance Profile**: For EC2 instances (application permissions)
 - **Both needed**: Different purposes
+
+
+
+## 🏗️ BEANSTALK ENVIRONMENTS
+
+| | **Web server environment** | **Worker environment** |
+|---|---|---|
+| Handles | **HTTP** requests | **Background jobs** from **SQS** |
+| How | Optionally behind a load balancer | A **daemon** on each instance reads the queue and **POSTs** each message to your app; a **200 OK** deletes it |
+
+- **Single-instance** environment: one EC2 instance with an Elastic IP, no load balancer (low traffic or development).
+- **Load-balanced** environment: load balancer + Auto Scaling, usually across multiple AZs.
+- No extra charge for Elastic Beanstalk itself; **you pay for the resources** it uses.
+
+ℹ️ **Newer:** AWS now also describes **Beanstalk Standard** (on EC2, the model in most course and exam material) and **Beanstalk Cluster** (on Amazon EKS). Some deployment and management features here apply only to **Standard**.
+
+## 🧭 BEANSTALK OR SOMETHING ELSE?
+
+| Clue in the question | Choose |
+|---|---|
+| Developers want to **upload a web app** and have AWS handle much of the infrastructure setup | **Elastic Beanstalk** |
+| Define **any infrastructure** repeatably as code | **CloudFormation** |
+| Orchestrate **containerized microservices** | **ECS** or **EKS** |
+| Short **event-driven** functions | **Lambda** |
+| Web requests create **long background work** in Beanstalk | **Web environment → SQS → worker environment** |
+
+---
+
+## 🌱 BEANSTALK DEPLOYMENT POLICIES
+
+| Policy | Key point |
+|---|---|
+| All at once | Fastest, **downtime** |
+| Rolling | No downtime, **reduced capacity** |
+| Rolling + additional batch | **Full capacity** |
+| Immutable | New instances; **safe rollback** |
+| Traffic splitting | **Canary** (needs ALB) |
+| Blue/green | Second environment, **swap CNAMEs** |
+
+- ⚠️ RDS created **inside** an environment is tied to it (deletion policy: Delete, Snapshot or Retain)
+- ✅ Production: keep RDS **outside** Beanstalk
+
+---
+
+
+## 🧊 IMMUTABLE INFRASTRUCTURE
+- **Replace** servers, don't modify them: new AMI or image → instance refresh or blue/green
+- No configuration drift; easy rollback; needs **stateless** servers
+
+---
 
 ---
 
@@ -189,4 +239,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

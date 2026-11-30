@@ -590,6 +590,26 @@ Let's walk through the process of creating a Network Load Balancer (NLB).
     *   Optionally, delete the `demo-tg-nlb` target group.
     *   Optionally, delete the `demo-sg-nlb` security group.
 
+
+### 🎯 Load Balancer Exam Clues
+
+| Clue in the question | Choose |
+|---|---|
+| Route by **path, host or header**; **Lambda** targets | **ALB** |
+| Attach **AWS WAF** to a load balancer | **ALB** (not NLB) |
+| **UDP**, millions of requests, very low latency | **NLB** |
+| **Static or Elastic IPs** for allow lists | **NLB** |
+| Static IPs **and** HTTP routing | **NLB in front of an ALB** (or **Global Accelerator** in front of the ALB) |
+| Third-party firewall or intrusion detection appliances | **GWLB** |
+| Offer a service through **PrivateLink** | **NLB** or **GWLB** behind the endpoint service |
+
+### 🎯 Seeing the Client IP
+
+- **ALB:** read the client IP from **`X-Forwarded-For`**.
+- **NLB:** can **preserve the client source IP**. It's on for **instance** targets, and **off by default for IP targets using TCP or TLS** (always on for UDP IP targets). Some network paths, such as PrivateLink, don't preserve it.
+
+- An NLB can have **security groups**, but only if you add one **when you create it**. You can change them later.
+
 ---
 
 ## 9. Gateway Load Balancer
@@ -806,7 +826,7 @@ The behavior of cross-zone load balancing varies depending on the type of load b
     *   Disabled by default.
     *   Enabling it incurs charges ($$) for inter-AZ data transfer. 💸
 *   **Classic Load Balancer:**
-    *   Disabled by default.
+    *   The default depends on how you create it: off with the API or CLI, selected by default in the console.
     *   No charges for inter-AZ data transfer if enabled. 💰
     *   ⚠️ **Warning:** The Classic Load Balancer is being retired soon, so it's not recommended for new deployments.
 
@@ -989,13 +1009,13 @@ Let's visualize this: Imagine three EC2 instances behind a load balancer. One in
 
 You can configure the Connection Draining/Deregistration Delay period.
 
-*   The configurable range is 1 to 3,600 seconds.
+*   The configurable range is 0 to 3,600 seconds.
 *   The default is 300 seconds (5 minutes).
 *   You can disable it entirely by setting the value to zero.
 
 Here's a summary of the configuration options:
 
-*   **Range:** 1 - 3600 seconds
+*   **Range:** 0 - 3600 seconds
 *   **Default:** 300 seconds
 *   **Disabled:** 0 seconds
 
@@ -1177,6 +1197,13 @@ Because the ASG is linked to the target group:
 
 You've now seen the power of ASGs! 🚀
 
+
+### 🎯 Health Check Trap
+
+- By default an Auto Scaling group uses **EC2** health checks and **ignores load balancer health checks**.
+- ⚠️ **Clue:** "the load balancer marks instances unhealthy, but they aren't replaced" → **turn on ELB health checks** for the group.
+- The **health check grace period** gives a new instance time to start. Default: **300 seconds** in the console, **0** with the CLI or SDK.
+
 ---
 
 ## 17. Auto Scaling Group Scaling Policies
@@ -1259,6 +1286,35 @@ ELSE:
 
 *   Enable detailed monitoring for your ASG to get metrics every one minute.
 *   This ensures that metrics are updated frequently enough for effective scaling.
+
+
+### 🎯 Which Instance Is Removed on Scale-in?
+
+With the **default termination policy**:
+
+1.  **Balance Availability Zones first:** pick from the zone with the most instances.
+2.  Within that zone, remove instances with **outdated configurations** first (an old launch configuration, then a different launch template, then the oldest version of the current template).
+3.  If there is still a tie, remove the instance **closest to the next billing hour** (then random).
+
+*   A mixed instances group first picks what keeps it in line with its allocation strategy.
+*   Unhealthy instances are replaced without going through this policy.
+*   To protect a particular instance, use **scale-in protection**. To run work before an instance is removed, use a **lifecycle hook**.
+
+
+### 🎯 Scaling on an SQS Queue
+
+- To scale workers on queued jobs, use **backlog per instance**: messages waiting (`ApproximateNumberOfMessages`) ÷ **InService** instances.
+- Use it with **target tracking**. Target = acceptable delay ÷ average processing time per message.
+- Example: 10 seconds acceptable ÷ 0.1 seconds per message = **100 messages per instance**.
+- Queue length alone **ignores how many instances you already have**.
+
+### 🎯 Who Handles Which Failure?
+
+| Failure | Handled by |
+|---|---|
+| An instance or target is unhealthy | **Load balancer** stops sending it traffic |
+| An instance must be replaced | **Auto Scaling group** |
+| A whole Region or site fails | **Route 53 failover** (affected by DNS caching) |
 
 ---
 

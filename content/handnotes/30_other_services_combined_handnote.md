@@ -180,6 +180,117 @@
   - ✅ Tag-based targeting
 - **Use Case**: Stop dev/test instances during off-hours
 
+
+
+## 📄 TEMPLATE BASICS
+
+| Template section | Job |
+|---|---|
+| **Resources** | What to create. **The only required section** |
+| **Parameters** | Values supplied at deployment, such as environment name |
+| **Mappings** | Fixed lookup table, such as a value per Region |
+| **Conditions** | Create or configure something only in some cases, such as production |
+| **Outputs** | Values to show after deployment or share with other stacks |
+
+| Function | Plain meaning |
+|---|---|
+| `!Ref` | Get a parameter value or a resource's reference value |
+| `!GetAtt` | Get a particular property returned by a resource |
+| `!Sub` | Insert values into text |
+| `!FindInMap` | Look up a value in Mappings |
+
+---
+
+## 🧱 CLOUDFORMATION FEATURES
+- **Change sets** = preview; **Drift detection** = manual changes
+- **StackSets** = many accounts and Regions
+- **DeletionPolicy** = Delete, Retain, RetainExceptOnCreate, Snapshot (RDS clusters and standalone DB instances default to **Snapshot**)
+- **UpdateReplacePolicy** = protects replaced resources
+- **Stack policy** = protects resources during updates
+- **Export + Fn::ImportValue** = share values (same account and Region)
+- **CDK** = code that deploys through CloudFormation (**out of exam scope**)
+
+### Safety and Reuse
+- **Create fails:** by default, CloudFormation **rolls the stack back** and deletes what it created (subject to retention settings). You can choose to **keep successful resources** to troubleshoot. ℹ️ The newer **express mode** turns rollback off by default.
+- **Termination protection:** blocks **deleting the whole stack**. It's off by default.
+- **Stack policy:** protects resources during **stack updates**. Once set, updates are **denied unless allowed**. It doesn't stop changes made directly to a resource.
+- **Drift detection:** **finds** differences; it **doesn't fix** them. It checks supported resources and properties you **set explicitly** in the template or parameters.
+- **Nested stacks:** reuse a common pattern as part of a **parent stack**.
+- **Export + `Fn::ImportValue`:** share values between stacks. ⚠️ You can't change an export or delete its stack while it's imported. ℹ️ The newer `Fn::GetStackOutput` can also cross accounts and Regions.
+- **CreationPolicy + `cfn-signal`:** wait for a success signal, such as **EC2 software setup finishing**, before marking creation complete. A failure or timeout fails creation.
+
+### CloudFormation Exam Clues
+
+| Clue in the question | Choose |
+|---|---|
+| Review changes **before** an update | **Change set** |
+| Find changes made **outside CloudFormation** | **Drift detection** |
+| Prevent accidental **stack deletion** | **Termination protection** |
+| Protect a database during **stack updates** | **Stack policy** |
+| Keep a database after stack deletion | **DeletionPolicy: Retain** (or **Snapshot** for a final backup only) |
+| Keep the old resource when an update replaces it | **UpdateReplacePolicy: Retain** |
+| One template across **accounts and Regions** | **StackSets** |
+| Reuse a network pattern within larger templates | **Nested stack** |
+| Wait until instance setup **succeeds** | **CreationPolicy + cfn-signal** |
+
+---
+
+## 💵 BILLING TOOLS
+- **Budgets** = alerts and actions (IAM policy, SCP, stop EC2/RDS)
+- **Cost Explorer** = analyze and forecast
+- **CUR** = most detailed data, in **S3** (query with Athena)
+- **Cost Anomaly Detection** = unusual spend
+- **Cost allocation tags** = cost per team (activate them)
+
+
+### Choose by the Task
+
+| The question asks you to... | Choose |
+|---|---|
+| **See and analyze** spend, filter it, or **forecast** | **Cost Explorer** |
+| Get **Savings Plans or Reserved Instance** purchase recommendations | **Cost Explorer** |
+| **Alert** on actual or forecast cost or usage crossing a limit | **AWS Budgets** |
+| Run an automatic or approved **action** at a limit | **Budget actions** |
+| Query **most detailed** billing data | **Cost and Usage Report** in S3 + **Athena** |
+| Find **unexpected** spending | **Cost Anomaly Detection** |
+| Find **over-provisioned** resources | **Compute Optimizer** |
+| Show costs by **team or project** | **Cost allocation tags** |
+
+### Billing Details
+
+- **Cost allocation tags:** tag resources, then **activate** the tag keys in Billing. Allow time for them to appear. The management account can request a **backfill of up to 12 months**; it can't invent tags resources didn't have then.
+- **Budgets aren't real time:** information updates **up to 3 times a day**.
+- **Budget actions:** apply an **IAM policy or SCP**, or target specific **EC2 or RDS instances**.
+- **Anomaly Detection:** machine learning finds unusual spend; you don't set a usual spending limit, but **alert subscriptions have thresholds** for which anomalies notify you.
+- ℹ️ AWS now recommends **CUR 2.0** through **AWS Data Exports**. Exam questions may simply say **Cost and Usage Report**.
+
+---
+
+---
+
+## 📍 EDGE LOCATIONS FOR COMPUTE
+- **Outposts** = your data center
+- **Local Zones** = near big cities
+- **Wavelength** = carrier **5G** networks
+
+---
+
+
+## 🏛️ GOVERNANCE & OPTIMIZATION
+- **Service Catalog** = approved products in portfolios; **launch constraint** role means users need less IAM access; **share portfolios** with accounts or an Organization (shared copies stay in sync)
+- **Compute Optimizer** = rightsizing and idle resources (14 days; 93 with paid metrics)
+- **AWS Auto Scaling plans** = scale EC2, ECS, DynamoDB, Aurora, Spot Fleet from one place
+- **Health Dashboard** = AWS events affecting you → **EventBridge** → alert
+- **Proton** = developer deployment templates; ⚠️ retired 7 Oct 2026 but on the exam list (v1.1)
+
+---
+
+## 🧩 OTHER EXAM SERVICES
+- **Serverless Application Repository** = deploy and share SAM apps
+- **Device Farm** = test on real mobile devices
+
+---
+
 ---
 
 ## ⚠️ CRITICAL EXAM POINTS
@@ -224,4 +335,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

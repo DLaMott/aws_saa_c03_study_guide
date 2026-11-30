@@ -23,7 +23,7 @@
 - ✅ **Static public IPv4** address
 - ✅ **Owned by you** (until deleted)
 - ✅ **Attach to one instance** at a time
-- ⚠️ **Limit**: 5 per AWS account (default)
+- ⚠️ **Default quota**: 5 **per Region** (can be raised)
 - 💡 **Tip**: Avoid if possible (use DNS/Load Balancer instead)
 
 ### EC2 Instance IPs
@@ -71,6 +71,14 @@
 - **Use Cases**: HDFS, HBase, Cassandra, Kafka
 - **Metadata**: Access partition info via metadata service
 
+
+## 🎯 PLACEMENT GROUP TRAPS
+
+- **Count the instances for Spread:** at most **7 running instances per AZ** per group. For example, 20 instances need at least 3 AZs. For large distributed systems, consider **Partition**.
+- **Cluster** groups stay in **one AZ** and don't support most **burstable** instances, such as T2.
+
+---
+
 ---
 
 ## 🔌 ELASTIC NETWORK INTERFACES (ENI)
@@ -97,6 +105,14 @@
 - **Network management**: Control private IPs
 - **High availability**: Quick network failover
 
+
+## 🎯 ENI EXAM CLUES
+
+- **ENI failover** keeps the same private IP, but only within the **same AZ**.
+- An instance can have **more than one ENI**, for example to separate **application** and **management** traffic.
+
+---
+
 ---
 
 ## 💤 EC2 HIBERNATE
@@ -108,7 +124,7 @@
 - ✅ **Resume**: Loads RAM from EBS back to instance
 
 ### Requirements
-- ✅ **Instance RAM**: Must be < 150 GB
+- ✅ **Instance RAM** **Linux: less than 150 GiB. Windows: 16 GiB or less.**
 - ❌ **Bare metal**: Not supported
 - ✅ **OS**: Linux and Windows
 - ✅ **Root volume**: Must be EBS (not instance store)
@@ -130,13 +146,13 @@
 ## ⚠️ CRITICAL EXAM POINTS
 
 1. **Public IP**: Changes on stop/start (unless Elastic IP)
-2. **Elastic IP**: Static, but limit of 5 per account
+2. **Elastic IP**: Static; default quota of 5 per Region
 3. **Placement Groups**: Cluster (low latency), Spread (availability), Partition (scale)
 4. **Cluster Placement**: Not all instance types supported (no T2)
 5. **Spread Placement**: Max 7 instances per AZ
 6. **Partition Placement**: Up to 7 partitions per AZ, 100s of instances
 7. **ENI**: AZ-bound, can move between instances
-8. **Hibernate**: RAM < 150GB, encrypted EBS root, max 60 days
+8. **Hibernate**: RAM < 150 GiB (Linux) or ≤ 16 GiB (Windows), encrypted EBS root, max 60 days
 9. **Hibernate IP**: Public IP changes (unless Elastic IP)
 
 ---
@@ -154,7 +170,7 @@
 - **Best practice**: Use Load Balancer instead of Elastic IPs
 
 ### Hibernate Checklist
-- ✅ RAM < 150 GB
+- ✅ RAM < 150 GiB (Linux) or ≤ 16 GiB (Windows)
 - ✅ EBS root volume
 - ✅ Encrypted root volume
 - ✅ Root volume large enough for RAM
@@ -163,4 +179,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

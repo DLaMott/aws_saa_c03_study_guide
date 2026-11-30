@@ -363,6 +363,16 @@ When designing solutions, consider these methods to speed up the instantiation o
 
 By using these techniques, you can significantly reduce the time it takes to deploy and configure your applications in the cloud. ⏱️
 
+
+## Immutable Infrastructure
+
+*   Servers are **never changed after they are deployed**. To update, you **build a new version** and **replace** the old servers.
+*   Typical flow: bake a new **AMI** (or container image), create a new **launch template version**, then replace instances with an **Auto Scaling instance refresh** or a **blue/green** deployment.
+*   **Benefits:** every server is the same (no **configuration drift**), and rollback means going back to the previous version.
+*   It requires **stateless** servers: keep sessions, files and data outside them (for example, in ElastiCache, EFS, S3 or a database).
+*   **Mutable** infrastructure is the opposite: you patch or reconfigure running servers.
+*   Exam signal: "replace instances rather than update them in place," or "reliable rollback."
+
 ---
 
 ## 6. Elastic Beanstalk
@@ -439,6 +449,53 @@ There are two main deployment modes:
 2.  **High Availability with Load Balancer:** Ideal for production environments. It uses a load balancer to distribute traffic across multiple EC2 instances managed by an auto-scaling group in multiple availability zones. It may also include a multi-AZ RDS database with a master and standby.
 
 ![deployment-modes](img/deployment-modes.png)
+
+
+### 🎯 Deployment Policies
+
+| Policy | How it works | Downtime | Capacity during deploy | Rollback | Pick it when |
+|---|---|---|---|---|---|
+| **All at once** | Updates every instance together | **Yes** | Drops | Redeploy the old version | Fastest; dev and test |
+| **Rolling** | Updates in batches | No | **Reduced** by one batch | Redeploy | No extra instances wanted |
+| **Rolling with additional batch** | Adds a batch first, then rolls | No | **Full** | Redeploy | Capacity must not drop |
+| **Immutable** | Launches new instances in a new Auto Scaling group | No | Full (temporarily extra) | **Terminate the new instances** | Safest production update |
+| **Traffic splitting** | Sends a share of traffic to new instances to test them | No | Full | Send traffic back and terminate | **Canary** testing (needs an ALB) |
+| **Blue/green** | Deploys to a second environment, then **swaps CNAMEs** (environment URLs) | No | Full (two environments) | Swap back | Test a whole new environment before switching |
+
+*   Blue/green is a technique using two environments, not one of the in-place deployment policy settings. It relies on DNS, so keep the old environment until DNS changes have propagated.
+*   Immutable and traffic splitting replace all instances, so T instances lose their saved CPU credits.
+
+### ⚠️ RDS Inside a Beanstalk Environment
+
+*   A database created **inside** the environment is tied to its lifecycle. Depending on the database **deletion policy**, terminating the environment can delete it.
+*   The deletion policy options are **Delete**, **Snapshot** (save a snapshot first) and **Retain** (keep it running).
+*   **Production best practice:** create RDS **outside** Beanstalk and pass the connection details to the app, for example through environment properties.
+*   To separate an existing database, use **Decouple database**. Set the deletion policy and apply it as its own step **before** decoupling.
+*   Blue/green deployments need a database that is independent of the environment.
+
+
+### 🎯 Beanstalk or Something Else?
+
+| Clue in the question | Choose |
+|---|---|
+| Developers want to **upload a web app** and have AWS handle much of the infrastructure setup | **Elastic Beanstalk** |
+| Define **any infrastructure** repeatably as code | **CloudFormation** |
+| Orchestrate **containerized microservices** | **ECS** or **EKS** |
+| Short **event-driven** functions | **Lambda** |
+| Web requests create **long background work** in Beanstalk | **Web environment → SQS → worker environment** |
+
+### 🎯 Worker Queue Handling
+
+| | **Web server environment** | **Worker environment** |
+|---|---|---|
+| Handles | **HTTP** requests | **Background jobs** from **SQS** |
+| How | Optionally behind a load balancer | A **daemon** on each instance reads the queue and **POSTs** each message to your app; a **200 OK** deletes it |
+
+- **Single-instance** environment: one EC2 instance with an Elastic IP, no load balancer (low traffic or development).
+- **Load-balanced** environment: load balancer + Auto Scaling, usually across multiple AZs.
+- No extra charge for Elastic Beanstalk itself; **you pay for the resources** it uses.
+
+ℹ️ **Newer:** AWS now also describes **Beanstalk Standard** (on EC2, the model in most course and exam material) and **Beanstalk Cluster** (on Amazon EKS). Some deployment and management features here apply only to **Standard**.
 
 ---
 

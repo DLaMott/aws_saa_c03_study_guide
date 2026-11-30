@@ -42,10 +42,11 @@
 #### EBS Snapshot Archive
 - ✅ **75% cheaper** storage tier
 - ⚠️ **Restore time**: 24-72 hours
+- ⚠️ **90-day minimum**; restore before creating a volume
 - **Use Case**: Long-term archival
 
 #### Recycle Bin
-- ✅ **Accidental deletion protection**
+- ✅ **Accidental deletion protection**, only for snapshots covered by a **retention rule** (create it first)
 - ✅ **Retention period**: 1 day to 1 year
 - ✅ **Recover**: Restore deleted snapshots
 
@@ -91,7 +92,8 @@
 ### What is Instance Store?
 - **Ephemeral storage**: Physically attached to server
 - **High performance**: Better I/O than EBS
-- ⚠️ **Data loss**: Lost on stop/terminate
+- ✅ **Reboot**: data **survives**
+- ⚠️ **Data loss**: on **stop, hibernate, terminate** or disk failure
 - **Use Cases**: Buffers, caches, scratch data, temporary content
 
 ### Performance Comparison
@@ -150,6 +152,36 @@
 - ✅ **gp2, gp3, io1, io2**: Can be boot volumes
 - ❌ **st1, sc1**: Cannot be boot volumes
 
+
+## 🧮 CHOOSING STORAGE
+
+**First ask what kind of work it is:**
+
+- **IOPS** = many **small, random** reads and writes (databases, boot volumes) → **SSD**
+- **Throughput** = **large, sequential** reads and writes (logs, big data) → **HDD**, which **can't boot**
+
+| Need | Choose |
+|---|---|
+| General SSD, up to **80,000 IOPS** per volume | **gp3** |
+| More than 80,000 IOPS, or consistent, mission-critical performance | **io2 Block Express** (up to 256,000) |
+| Frequently accessed sequential data | **st1** |
+| Cold sequential data at the lowest EBS cost | **sc1** |
+| More IOPS **without adding storage** (on gp2 today) | **Change to gp3** |
+| Temporary data needing the fastest local storage | **Instance store** |
+| Very high IOPS and data **must persist** | **io2 Block Express**, not instance store |
+| Many Linux instances share files across AZs | **EFS** |
+| Shared **Windows** files (SMB, Active Directory) | **FSx for Windows File Server** (EFS doesn't support Windows) |
+
+⚠️ **Older exam questions** use **16,000 IOPS** as the gp3 limit: above that, they expect io1 or io2.
+
+---
+
+## 🔧 CHANGING A LIVE VOLUME
+- **Elastic Volumes:** on supported instances, change a volume's **type, size or performance while it's in use** (for example, gp2 to gp3).
+- You can **increase** size but **can't decrease** it.
+
+---
+
 ---
 
 ## 🔗 EBS MULTI-ATTACH
@@ -161,6 +193,7 @@
 - ✅ **Concurrent R/W**: All instances have full access
 - ⚠️ **Limit**: Max 16 EC2 instances per volume
 - ⚠️ **File System**: Must use cluster-aware file system
+- ⚠️ **Not for boot volumes**; Nitro instances only; Windows supports **io2** only
 
 ### Use Cases
 - ✅ **High availability**: Clustered Linux apps (e.g., Teradata)
@@ -183,6 +216,13 @@
 2. **Copy snapshot** with encryption enabled
 3. Create **new volume** from encrypted snapshot
 4. **Attach** encrypted volume to instance
+
+
+### Defaults and Limits
+- **Encryption by default** is set **per Region**. It applies to new volumes and snapshot copies, and **doesn't change existing** ones.
+- An existing unencrypted volume **can't be encrypted in place**: use a snapshot to create an encrypted volume.
+
+---
 
 ---
 
@@ -216,6 +256,8 @@
 2. **Max I/O**: High throughput, higher latency (big data, media) — previous generation; AWS recommends General Purpose; not with Elastic or One Zone
 
 ### Throughput Modes
+⭐ **Elastic** is the **default and recommended** mode for spiky or unpredictable workloads
+
 1. **Bursting**: Baseline + burst (1 TB = 50 MBps + bursts to 100 MBps)
 2. **Provisioned**: Set specific throughput (decouples from storage)
 3. **Elastic**: Auto-scales (up to 20–60 GiBps reads, 1–5 GiBps writes, by Region; older material says 3 / 1 GBps)
@@ -241,6 +283,13 @@
 | **Performance** | Good | Good | Excellent |
 | **Cost** | Low | High (~3x EBS) | Free (included) |
 | **Use Case** | Single instance | Shared storage | Cache/temp |
+
+
+## 🗓️ DATA LIFECYCLE MANAGER (DLM)
+- Automates creating, keeping and deleting **EBS snapshots and EBS-backed AMIs**
+- Backups across **many services** → **AWS Backup**
+
+---
 
 ---
 
@@ -272,10 +321,10 @@
 ### Storage Selection
 - **Single instance**: EBS
 - **Multiple instances (Linux)**: EFS
+- **Shared Windows files**: FSx for Windows File Server
 - **High performance cache**: Instance Store
 - **Shared files**: EFS
 
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

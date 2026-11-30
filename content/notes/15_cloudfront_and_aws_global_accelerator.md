@@ -277,6 +277,24 @@ The process involves:
 
 💡 **Tip:** Always prioritize using VPC origins for a more secure and manageable setup.
 
+
+### 🎯 Private Content Exam Clues
+
+| Need | Use |
+|---|---|
+| Only CloudFront can read a private S3 bucket | **OAC** + bucket policy |
+| One restricted file, or the client **doesn't support cookies** | **Signed URL** |
+| **Many** restricted files **without changing URLs** | **Signed cookies** |
+| Block or allow viewers by **country** | **Geographic restriction** (applies to the whole distribution) |
+| Encrypt particular **form fields** so only chosen applications can read them | **Field-level encryption** |
+
+- **CloudFront signed URLs** control access through CloudFront. **S3 presigned URLs** grant access directly to S3.
+- OAC controls **how CloudFront reaches the origin**. Signed URLs and cookies control **which viewers** reach the content.
+
+- A **viewer** HTTPS certificate from ACM for a custom domain on CloudFront must be in **us-east-1**. (A certificate on an ALB origin can be in the ALB's Region.)
+
+⚠️ An **S3 website endpoint** must be set up as a **custom origin**, so it **can't use OAC**. **VPC origins** don't use OAC either; they use security groups.
+
 ---
 
 ## 4. CloudFront Geo Restriction
@@ -413,6 +431,21 @@ Let's say you have a CloudFront distribution with two edge locations. Each locat
 
 This process demonstrates the value of cache invalidations in ensuring users receive the most up-to-date content from your CloudFront distribution.
 
+
+### 🎯 Caching Exam Clues
+
+- A longer **TTL** and better caching mean **fewer requests to the origin**.
+- **Invalidation** removes cached files early. The first **1,000 paths per month** are free; a wildcard path counts as one.
+- For files that change often, prefer **versioned file names** (such as `app-v2.js`).
+- CloudFront can also speed up **dynamic** content, not only cached files.
+- **Price class** limits which edge locations are used: a trade-off between **cost** and **latency**.
+
+### 🎯 Origin Failover
+
+- An **origin group** has a **primary** and a **secondary** origin. CloudFront fails over on connection errors, timeouts or the status codes you choose.
+- Failover applies only to viewer **GET, HEAD and OPTIONS** requests, **not** POST or PUT.
+- Clue: "CloudFront **origin high availability**" → **origin group**.
+
 ---
 
 ## 7. AWS Global Accelerator - Overview
@@ -517,6 +550,18 @@ These resources can be **public or private**.
 
 
 In the next lecture, we’ll get hands-on and learn how to **set up AWS Global Accelerator** for your applications.
+
+
+### 🎯 Which Global Service?
+
+| Clue in the question | Choose |
+|---|---|
+| Global users **download or view** HTTP content | **CloudFront** |
+| Global users **upload** large files to one S3 bucket | **S3 Transfer Acceleration** |
+| Global **TCP or UDP** application, such as gaming | **Global Accelerator** |
+| A few **static IPs** for firewall allow lists | **Global Accelerator** |
+
+- **Client IP preservation:** supported for **ALB**, **EC2** and **NLB with security groups**; not for NLBs without security groups or Elastic IP endpoints.
 
 ---
 

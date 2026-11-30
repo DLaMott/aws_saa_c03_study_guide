@@ -17,7 +17,8 @@
 - ✅ **Globally unique** across all AWS accounts & regions
 - ✅ **Region-specific** (buckets exist in specific regions)
 - ✅ **3-63 characters**
-- ✅ **Lowercase letters, numbers, hyphens only**
+- ✅ **Lowercase letters, numbers, hyphens and periods** (no two periods in a row; avoid periods except for website hosting)
+- ❌ No periods if you use **Transfer Acceleration**
 - ❌ No uppercase, no underscores
 - ❌ Cannot be IP address
 - ❌ Cannot start with `xn--`
@@ -72,6 +73,7 @@
 - ⚠️ **Overrides bucket policies** - even if policy allows public, Block Public Access will prevent it
 - ✅ Enable if bucket should never be public
 - ✅ Can be set at account level
+- ℹ️ New buckets **don't allow public access** by default
 
 ---
 
@@ -97,7 +99,7 @@
 - ✅ **Extra security**: Need access to object AND KMS key
 - ⚠️ **Limitation**: KMS API quotas (10,000 / 20,000 / 100,000 req/s by region for symmetric keys; older material says 5,500-30,000)
 - ⚠️ **Throttling**: High throughput may hit limits
-- ✅ **Bucket Key**: Reduces KMS API calls (enabled by default)
+- ✅ **Bucket Key**: Cuts KMS request costs by **up to 99%**; trade-off: **fewer** KMS events in CloudTrail, which show the **bucket** ARN instead of the object ARN
 
 #### SSE-C (Customer-Provided Keys)
 - ✅ **Customer manages keys**: Outside AWS
@@ -124,8 +126,8 @@ Use bucket policy to deny HTTP:
 {
   "Effect": "Deny",
   "Principal": "*",
-  "Action": "s3:GetObject",
-  "Resource": "arn:aws:s3:::bucket/*",
+  "Action": "s3:*",
+  "Resource": ["arn:aws:s3:::bucket", "arn:aws:s3:::bucket/*"],
   "Condition": {
     "Bool": {
       "aws:SecureTransport": "false"
@@ -213,7 +215,7 @@ Use bucket policy to deny HTTP:
 ### Important Notes
 - ⚠️ **Suspending versioning does NOT delete versions**
 - ⚠️ **Permanent delete** (by version ID) is NOT replicated
-- ⚠️ Only **delete markers** are replicated
+- ⚠️ **Delete markers** are replicated **only if you turn that on** (off by default)
 
 ---
 
@@ -271,6 +273,32 @@ Use bucket policy to deny HTTP:
 - **Archive Access** (90-700+ days, optional)
 - **Deep Archive Access** (180-700+ days, optional)
 
+
+## 🧮 CHOOSING A STORAGE CLASS
+
+**Ask in this order, then pick the cheapest class that passes:**
+
+1. **How often is it accessed?** Often → Standard. Infrequently → an IA class. Rarely (archive) → a Glacier class. **Unknown or changing → Intelligent-Tiering.**
+2. **How fast must it come back?** Milliseconds rules out Glacier Flexible Retrieval and Deep Archive. Deep Archive's standard retrieval takes about 12 hours.
+3. **How long is it kept?** Minimum billed duration: IA **30 days**, Glacier Instant and Flexible **90**, Deep Archive **180**. For short-lived data, early-deletion charges can make **Standard** the cheapest.
+
+| Clue in the question | Choose |
+|---|---|
+| Can be **re-created**, or is a secondary copy; infrequent access | **One Zone-IA** |
+| Access pattern **unknown or unpredictable** | **Intelligent-Tiering** |
+| **Known** pattern (busy for a while, then rarely used) | A **lifecycle rule** |
+| Archive that must return in **milliseconds** | **Glacier Instant Retrieval** |
+| Archive where **minutes or hours** are acceptable | **Glacier Flexible Retrieval** |
+| Long-term archive where **12 hours or more** is acceptable | **Glacier Deep Archive** |
+
+**Intelligent-Tiering details**
+
+- Charges a monthly **monitoring and automation fee** per monitored object.
+- Objects **under 128 KB** aren't monitored and stay in the Frequent Access tier.
+- Moves objects to Infrequent Access after **30** days without access, and to Archive Instant Access after **90**. Deeper archive tiers are optional.
+
+---
+
 ---
 
 ## 🔄 S3 LIFECYCLE RULES
@@ -314,10 +342,10 @@ Use bucket policy to deny HTTP:
 graph TD
     A[S3 Standard]
 
-    %% IA classes (transition restriction)
-    A -->|30 days| B[S3 Standard-IA]
-    A -->|30 days| C[S3 Intelligent-Tiering]
-    A -->|30 days| D[S3 One Zone-IA]
+    %% IA classes and Intelligent-Tiering
+    A -->|0 days| B[S3 Standard-IA]
+    A -->|0 days| C[S3 Intelligent-Tiering]
+    A -->|0 days| D[S3 One Zone-IA]
 
     %% Glacier classes (transition allowed immediately)
     A -->|0 days| E[S3 Glacier Instant Retrieval]
@@ -331,7 +359,7 @@ graph TD
 
 ### One-line exam takeaway
 
-> **Only IA and Glacier tiers enforce minimum storage days — Standard to Glacier is immediate (0 days).**
+> **A lifecycle rule can move objects from Standard at day 0. Minimum storage durations affect billing.**
 
 ### Key clarification (this removes the confusion)
 
@@ -344,14 +372,15 @@ There are **two different rules** that often get mixed up:
 * **Minimum storage duration does NOT block transitions**
 * It only affects **billing**
 
-### Correct AWS rules (authoritative)
-From **S3 Standard**
-* ➜ **IA / One Zone-IA / Intelligent-Tiering**
-  * ❌ **Cannot transition before 30 days**
-* ➜ **Any Glacier class**
-  * ✅ **Can transition at 0 days**
+### Current AWS rules
+From **S3 Standard**, a lifecycle rule can move objects **as soon as day 0** to:
+- **Standard-IA** or **One Zone-IA** (since **16 Jul 2026**)
+- **Intelligent-Tiering** or any **Glacier** class
 
-This is why **Standard → Glacier = 0 days is VALID**, even though IA requires 30 days.
+⚠️ **Older exam questions** may still say objects must stay in Standard for **30 days** before moving to Standard-IA or One Zone-IA.
+
+- Moving early is allowed, but the **minimum storage duration** of the new class is still billed
+- Objects **smaller than 128 KB don't transition by default** (a size filter or setting can change this)
 
 ### Retention rule vs lifecycle rule
 
@@ -459,6 +488,11 @@ One-line exam takeaway
   - Faster downloads
   - Better resilience (retry smaller ranges)
   - Retrieve only portion needed (e.g., headers)
+
+
+⚠️ **S3 Select** (SQL on a **single** object) is **closed to new customers**; existing customers can still use it. It may appear in older exam questions. To query data in S3 with SQL, use **Athena**.
+
+---
 
 ---
 
@@ -612,6 +646,21 @@ aws s3api put-bucket-versioning \
 - **Log files**: Created in logging bucket
 - **Analysis**: Query with Athena
 
+
+### Access Logs vs CloudTrail Data Events
+
+| | **Server access logs** | **CloudTrail data events** |
+|---|---|---|
+| Records | Requests to the bucket | Object-level API activity, with **detailed identity** information |
+| Delivery | **Best effort**, usually within a few hours; records can be missing | Better when you need quicker, dependable auditing and alerts |
+| Cost | No delivery charge; you pay to store the logs | Charged per data event; **off by default** |
+| Pick when | Low-cost access analysis (query with **Athena**) | You must know **who** did something, or react to it |
+
+- The access log destination bucket must be in the **same Region and same account**, and **can't have Object Lock**.
+- Never log a bucket to itself.
+
+---
+
 ---
 
 ## 🔗 S3 PRE-SIGNED URLS
@@ -642,6 +691,9 @@ aws s3api put-bucket-versioning \
 - **WORM model**: Write Once Read Many
 - **Compliance**: Prevent deletion/modification
 - **Requirement**: Versioning must be enabled
+
+
+📝 You can turn Object Lock on for **new or existing** buckets (older material says only at bucket creation). Versioning is required. Once Object Lock is on, you **can't turn it off** or **suspend versioning**.
 
 ### Retention Modes
 
@@ -723,6 +775,14 @@ aws s3api put-bucket-versioning \
 - ✅ **Format conversion**: XML to JSON
 - ✅ **Image processing**: Watermarking, resizing
 - ✅ **Data enrichment**: Add data from other sources
+
+
+## 📦 BATCH SMALL UPLOADS
+- S3 bills **per request** → fewer, larger objects cost less in requests (Firehose buffers streams)
+- IA classes and Glacier Instant bill at least **128 KB** per object
+- **Multipart upload** is different: it splits one large object
+
+---
 
 ---
 
@@ -813,6 +873,7 @@ Delete incomplete uploads (14 days)
 - **High throughput**: Distribute across multiple prefixes
 - **Large files**: Use multi-part upload
 - **Global uploads**: Use Transfer Acceleration
+- **Global content downloads**: Use **CloudFront**
 - **Partial reads**: Use Byte Range Fetches
 
 ### Event Notification Setup
@@ -833,4 +894,3 @@ Delete incomplete uploads (14 days)
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

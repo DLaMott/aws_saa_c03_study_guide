@@ -147,9 +147,9 @@ This note provides a quick introduction to CloudFormation and an overview of how
             MyInstance:
                 Type: AWS::EC2::Instance
                 Properties:
-                AvailabilityZone: us-east-1a
-                ImageId: ami-0453ec754f44f9a4a
-                InstanceType: t2.micro
+                    AvailabilityZone: us-east-1a
+                    ImageId: ami-0453ec754f44f9a4a
+                    InstanceType: t2.micro
         ```
 
     *   📝 **Note:**  The template defines how to launch an EC2 instance. The `ImageId` (AMI ID) is region-specific, and the `AvailabilityZone` is `us-east-1a`, hence the region requirement.
@@ -231,6 +231,24 @@ This note provides a quick introduction to CloudFormation and an overview of how
 
 CloudFormation is a powerful Infrastructure as Code (IaC) service. It's declarative, allowing you to define the desired state of your infrastructure, and CloudFormation handles the provisioning and management. Mastering CloudFormation is a valuable skill for AWS users.
 
+
+### 🎯 Template Basics
+
+| Template section | Job |
+|---|---|
+| **Resources** | What to create. **The only required section** |
+| **Parameters** | Values supplied at deployment, such as environment name |
+| **Mappings** | Fixed lookup table, such as a value per Region |
+| **Conditions** | Create or configure something only in some cases, such as production |
+| **Outputs** | Values to show after deployment or share with other stacks |
+
+| Function | Plain meaning |
+|---|---|
+| `!Ref` | Get a parameter value or a resource's reference value |
+| `!GetAtt` | Get a particular property returned by a resource |
+| `!Sub` | Insert values into text |
+| `!FindInMap` | Look up a value in Mappings |
+
 ---
 
 ## 4. CloudFormation Service Roles and Security
@@ -300,6 +318,58 @@ Here's a demonstration of creating a service role and using it within CloudForma
 *   CloudFormation service roles enhance security by allowing you to grant CloudFormation specific permissions without giving users direct access to resources.
 *   The `iam:PassRole` permission is crucial for users to be able to pass a service role to CloudFormation.
 *   Ensure your service role has all the necessary permissions to create, update, and delete the resources defined in your CloudFormation template.
+
+
+### 🎯 CloudFormation Features to Know
+
+| Feature | What it does | Exam signal |
+|---|---|---|
+| **Change sets** | Preview changes before applying them | "See what will change first" |
+| **Drift detection** | Finds changes made outside CloudFormation | "Someone edited a resource in the console" |
+| **StackSets** | Create, update or delete stacks in **many accounts and Regions** in one operation | "Deploy a baseline across the organization" |
+| **DeletionPolicy** | Controls what happens to a resource when it is deleted with the stack or removed from the template | "Keep the data when the stack is deleted" |
+| **UpdateReplacePolicy** | The same protection when an update **replaces** a resource | "An update would replace the database" |
+| **Stack policy** | Protects resources from accidental changes **during stack updates** | "Don't let an update replace the production database" |
+| **Outputs with Export + `Fn::ImportValue`** | Shares values between stacks | "The app stack needs the VPC ID from the network stack" |
+| **AWS CDK** (out of exam scope) | Define infrastructure in TypeScript, JavaScript, Python, Java, C#/.NET or Go; it deploys through CloudFormation | "Use a programming language" |
+
+ℹ️ AWS CDK is on the SAA-C03 **out-of-scope** list (guide version 1.1), so don't spend study time on it.
+
+**DeletionPolicy:** `Delete`, `Retain`, `RetainExceptOnCreate` or `Snapshot` (only for resources that support snapshots, such as EBS volumes, RDS and Redshift).
+
+*   The usual default is **Delete**.
+*   ⚠️ **Exception:** `AWS::RDS::DBCluster`, and an `AWS::RDS::DBInstance` that isn't part of a cluster, default to **Snapshot**.
+
+**Stack policy:** a JSON document that applies only to stack updates. It doesn't replace IAM. After you add one you can change it but not remove it.
+
+**Cross-stack references:** `Fn::ImportValue` works within the **same account and Region**, and export names must be unique there. You can't delete the exporting stack or change an exported value while another stack imports it.
+
+
+### 🎯 CloudFormation Safety and Reuse
+
+- **Create fails:** by default, CloudFormation **rolls the stack back** and deletes what it created (subject to retention settings). You can choose to **keep successful resources** to troubleshoot. ℹ️ The newer **express mode** turns rollback off by default.
+- **Termination protection:** blocks **deleting the whole stack**. It's off by default.
+- **Stack policy:** protects resources during **stack updates**. Once set, updates are **denied unless allowed**. It doesn't stop changes made directly to a resource.
+- **Drift detection:** **finds** differences; it **doesn't fix** them. It checks supported resources and properties you **set explicitly** in the template or parameters.
+- **Nested stacks:** reuse a common pattern as part of a **parent stack**.
+- **Export + `Fn::ImportValue`:** share values between stacks. ⚠️ You can't change an export or delete its stack while it's imported. ℹ️ The newer `Fn::GetStackOutput` can also cross accounts and Regions.
+- **CreationPolicy + `cfn-signal`:** wait for a success signal, such as **EC2 software setup finishing**, before marking creation complete. A failure or timeout fails creation.
+
+### 🎯 CloudFormation Exam Clues
+
+| Clue in the question | Choose |
+|---|---|
+| Review changes **before** an update | **Change set** |
+| Find changes made **outside CloudFormation** | **Drift detection** |
+| Prevent accidental **stack deletion** | **Termination protection** |
+| Protect a database during **stack updates** | **Stack policy** |
+| Keep a database after stack deletion | **DeletionPolicy: Retain** (or **Snapshot** for a final backup only) |
+| Keep the old resource when an update replaces it | **UpdateReplacePolicy: Retain** |
+| One template across **accounts and Regions** | **StackSets** |
+| Reuse a network pattern within larger templates | **Nested stack** |
+| Wait until instance setup **succeeds** | **CreationPolicy + cfn-signal** |
+
+---
 
 ---
 
@@ -623,7 +693,7 @@ Cost Explorer forecasts future usage based on your past costs.
 *   You'll get a forecast and a confidence level for your expected bill based on previous usage. 📈
 *   This is very helpful for cost planning. 🗓️
 
-📝 **Note:** Cost Explorer is likely the only AWS billing service you'll be asked about in the exam. ⚠️
+📝 **Note:** The exam guide also covers other cost tools, including **AWS Budgets** and the **Cost and Usage Report**, so don't study Cost Explorer alone. ⚠️
 
 ---
 
@@ -636,7 +706,7 @@ Here's a breakdown:
 *   It learns from your unique historical patterns. 🧠
 *   It detects one-time cost spikes and continuous cost increases. 📈
 
-The best part? You don't need to define any thresholds! The service automatically identifies what looks out of the ordinary. ✨
+You don't define what normal spending is; the service identifies unusual patterns. You **do set thresholds** on alert subscriptions to choose which anomalies notify you. ✨
 
 It monitors:
 
@@ -661,6 +731,88 @@ In summary, AWS Cost Anomaly Detection allows you to:
 3.  Quickly analyze the root cause of unexpected spending. 🔍
 
 All of this is achieved using the AWS Cost Anomaly Detection service! 🎉
+
+
+## AWS Budgets and Cost and Usage Reports
+
+| Need | Tool |
+|---|---|
+| Explore past spend and forecast future spend | **Cost Explorer** |
+| **Alert** when actual or forecasted cost or usage crosses a threshold | **AWS Budgets** |
+| The **most detailed** line-item billing data, delivered to **S3** (query with Athena) | **Cost and Usage Report (CUR)** |
+| Detect **unusual** spend using machine learning | **Cost Anomaly Detection** |
+| Split costs by team or project | **Cost allocation tags** (you must activate them for billing) |
+
+*   **Budget types:** cost, usage, and utilization and coverage for Reserved Instances and Savings Plans.
+*   **Budget actions** can apply an **IAM policy** or an **SCP**, or target specific **EC2 or RDS instances**, automatically or after your approval.
+*   Budgets data updates a few times a day, so alerts are **not instant**.
+
+
+
+### 🎯 Choose a Billing Tool by the Task
+
+| The question asks you to... | Choose |
+|---|---|
+| **See and analyze** spend, filter it, or **forecast** | **Cost Explorer** |
+| Get **Savings Plans or Reserved Instance** purchase recommendations | **Cost Explorer** |
+| **Alert** on actual or forecast cost or usage crossing a limit | **AWS Budgets** |
+| Run an automatic or approved **action** at a limit | **Budget actions** |
+| Query **most detailed** billing data | **Cost and Usage Report** in S3 + **Athena** |
+| Find **unexpected** spending | **Cost Anomaly Detection** |
+| Find **over-provisioned** resources | **Compute Optimizer** |
+| Show costs by **team or project** | **Cost allocation tags** |
+
+### 🎯 Billing Details
+
+- **Cost allocation tags:** tag resources, then **activate** the tag keys in Billing. Allow time for them to appear. The management account can request a **backfill of up to 12 months**; it can't invent tags resources didn't have then.
+- **Budgets aren't real time:** information updates **up to 3 times a day**.
+- **Budget actions:** apply an **IAM policy or SCP**, or target specific **EC2 or RDS instances**.
+- **Anomaly Detection:** machine learning finds unusual spend; you don't set a usual spending limit, but **alert subscriptions have thresholds** for which anomalies notify you.
+- ℹ️ AWS now recommends **CUR 2.0** through **AWS Data Exports**. Exam questions may simply say **Cost and Usage Report**.
+
+## Governance and Optimization Services
+
+### AWS Service Catalog
+
+*   Admins publish a catalog of **approved products** (built from templates such as CloudFormation) and group them into **portfolios**.
+*   Users are granted access to a portfolio and launch products themselves, within the **constraints** the admin sets.
+*   A **launch constraint** names the IAM role that Service Catalog uses to create the resources, so users don't need broad permissions of their own.
+*   Exam signal: "let teams deploy **only approved** configurations, without giving them broad IAM permissions."
+*   **vs. CloudFormation:** CloudFormation builds the stack. Service Catalog controls **which stacks people may launch**.
+
+
+**Sharing portfolios**
+
+*   Share a portfolio with **other accounts**, individually or through **AWS Organizations**. (**StackSets** can instead deploy a copy of the catalog to each account.)
+*   With a shared portfolio, the recipient gets an **imported portfolio** that **stays in sync** with the original.
+*   The recipient **can't change** its products or constraints, but can grant its own users access and add the products to a local portfolio. Imported products **can't be shared again**.
+
+### AWS Compute Optimizer
+
+*   Recommends **rightsizing** and finds **idle** resources, using CloudWatch metrics.
+*   Covers EC2 instances, Auto Scaling groups, EBS volumes, Lambda functions, ECS services on Fargate, RDS and Aurora, and more.
+*   You must **opt in**. By default it looks back **14 days**; the paid enhanced infrastructure metrics feature extends this to **93 days**.
+*   Exam signal: "which instances are over-provisioned?"
+*   **Compare:** Compute Optimizer **sizes resources**, Cost Explorer **analyzes spend**, and Trusted Advisor runs **broad best-practice checks**.
+
+### AWS Auto Scaling (Scaling Plans)
+
+*   Sets up scaling for several related resources in one place, found by **tags** or a **CloudFormation stack**.
+*   Covers EC2 Auto Scaling groups, ECS desired task count, DynamoDB provisioned capacity (tables and GSIs), Aurora replicas and Spot Fleets.
+*   Strategies optimize for **performance**, **cost** or a **balance**. Predictive scaling is available for Auto Scaling groups.
+*   **vs. EC2 Auto Scaling:** EC2 Auto Scaling handles only EC2 groups. If you only need predictive scaling, AWS recommends setting a predictive scaling policy directly on the Auto Scaling group.
+
+### AWS Health Dashboard
+
+*   Shows AWS service events and the events and **planned maintenance that affect your account**.
+*   Every customer gets the dashboard, and can react to events with **Amazon EventBridge** (for example, to send an SNS alert).
+*   Calling the **AWS Health API** requires a qualifying paid support plan.
+*   **vs. CloudWatch:** CloudWatch monitors **your** resources' metrics. AWS Health reports **AWS** events that affect you.
+
+### AWS Proton
+
+*   Let platform teams publish **templates** that developers used to deploy container and serverless services.
+*   ⚠️ **Retired:** support ended on **7 Oct 2026**. It was still on the SAA-C03 in-scope service list (guide version 1.1, Oct 2026), so you should recognize it.
 
 ---
 
@@ -733,6 +885,15 @@ With Outposts, you can launch a variety of AWS services, including:
 AWS Outposts offers a powerful way to extend the cloud directly into your on-premises infrastructure, making it a revolutionary solution for hybrid cloud environments.
 
 📝 **Note:** AWS Outposts is a key concept and may appear on the exam!
+
+
+### 🎯 Outposts vs. Local Zones vs. Wavelength
+
+| Service | Where it runs | Exam signal |
+|---|---|---|
+| **Outposts** | AWS hardware in **your** data center | "Data must stay on premises" |
+| **Local Zones** | AWS infrastructure **near large population and industry centers** | "Very low latency for users in a particular city" |
+| **Wavelength** | Inside **telecom carriers' 5G networks** | "5G mobile devices," "mobile edge" |
 
 ---
 
@@ -904,6 +1065,16 @@ Here's a breakdown of how Amplify works:
 📝 **Note:** Amplify simplifies the integration of AWS services for web and mobile app development.
 
 Amplify can be thought of as the Elastic Beanstalk for web and mobile applications. It provides a high-level overview and allows you to integrate various AWS services into a single, developer-friendly platform. 💡 **Tip:** Consider Amplify as a one-stop shop for building web and mobile applications on AWS.
+
+
+## Other Services on the Exam List
+
+| Service | What it does | Exam signal |
+|---|---|---|
+| **AWS Serverless Application Repository** | Find, deploy and publish serverless applications, packaged with **AWS SAM** templates; share publicly or privately | "Deploy a **pre-built serverless application**" |
+| **AWS Device Farm** | Tests Android, iOS and web apps on **real phones and tablets** hosted by AWS, with automated tests or interactive remote access (available in us-west-2) | "Test the mobile app on **many real devices**" |
+
+*   **Serverless Application Repository vs. Service Catalog:** the repository is for **finding and sharing serverless apps**. Service Catalog is for **governing which approved products** your organization can launch.
 
 ---
 

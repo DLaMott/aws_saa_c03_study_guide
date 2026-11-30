@@ -46,9 +46,9 @@ The [AWS Well-Architected Framework](https://aws.amazon.com/architecture/well-ar
 5.  Cost Optimization
 6.  Sustainability
 
-* **They are not something to balance, or trade-offs, they are a synergy**.
+* AWS says you make **trade-offs between pillars based on business needs** (for example, cost in a development environment, reliability in a critical system). **Security and operational excellence** are generally **not** traded away. Improving one pillar can also help another.
 
-📝 **Note:** **You should know the names of these pillars**. They are not trade-offs but rather synergistic. Improving one pillar often benefits others. For example, improving operational excellence can lead to cost optimization.
+📝 **Note:** **You should know the names of these pillars**. Improving one pillar can benefit others. For example, improving operational excellence can lead to cost optimization.
 
 🔑 Mnemonic Options
 
@@ -66,6 +66,33 @@ Imagine you’re **building a house on AWS**:
 * You want **Performance Efficiency** 🚀 so everything runs fast.
 * You check **Cost Optimization** 💰 so you don’t overspend.
 * You care for **Sustainability** 🌍 so it’s eco-friendly.
+
+
+### 🎯 Pillar Exam Clues
+
+| Pillar | Ask yourself | Example clues |
+|---|---|---|
+| **Operational Excellence** | Can we **run and improve** it? | Infrastructure as code, monitoring, small reversible changes |
+| **Security** | Is it **protected**? | Least privilege, layers of defense, encryption |
+| **Reliability** | Will it **keep working and recover**? | Multi-AZ, automatic recovery, backups, tested recovery |
+| **Performance Efficiency** | Are resources **right for the job**? | Caching, content near users, right compute or database |
+| **Cost Optimization** | Are we getting **value for the money**? | Right-sizing, Spot for interruptible work, Savings Plans for steady use |
+| **Sustainability** | Can we use **fewer resources**? | High utilization, less stored and processed data, efficient hardware |
+
+### 🎯 Question Qualifiers
+
+**Read the qualifier. Several answers may work; first meet every requirement, then use it to pick the best one.**
+
+| Question says | Prefer, among answers that meet the requirements |
+|---|---|
+| **Most cost-effective** | Lowest-cost suitable design |
+| **Least operational overhead** | **Managed** or serverless options with less to maintain |
+| **Highly available / resilient** | No single point of failure; match the failure it must survive |
+| **Most secure** | Least privilege and appropriate protection |
+| **Highest performance / lowest latency** | Design that addresses the stated bottleneck |
+
+- ⚠️ Cheapest isn't correct if it misses a recovery, performance or security requirement.
+- **Review a workload against best practices at no extra charge** → **AWS Well-Architected Tool**. You **answer questions**; it identifies risks and provides an **improvement plan**. You pay for your underlying AWS resources.
 
 ### AWS Well-Architected Tool
 
@@ -111,7 +138,7 @@ Go to the AWS Well-Architected Tool.
 
 4.  **Analyze Risks and Recommendations:**
 
-    *   After answering questions, the tool identifies high, medium, and low risks.
+    *   After answering questions, the tool identifies high-risk and medium-risk issues.
     *   Click on a lens to see an overview of the risks.
     *   Select a specific risk to view recommendations.
     *   The tool provides links to relevant sections of the Well-Architected Framework for detailed guidance.
@@ -189,6 +216,9 @@ These core security checks include:
 *   Security Group ports
 *   EBS Public Snapshots
 *   RDS Public Snapshots
+*   **MFA on the root account**
+
+The free set also includes one Fault Tolerance check, **AWS STS global endpoint usage across AWS Regions**.
 
 More advanced security checks require a higher support plan.
 
@@ -201,6 +231,34 @@ You can also view service limits directly within Trusted Advisor. This allows yo
 📝 **Note:**
 
 Trusted Advisor's usefulness is limited without a paid support plan. However, understanding its functionality is important for AWS certification exams. 📚
+
+
+### 🎯 What Each Category Checks
+
+| Category | Example checks |
+|---|---|
+| **Cost optimization** | Idle or underused EC2 instances, RDS databases, load balancers, NAT gateways and EBS volumes; **unassociated Elastic IP addresses** |
+| **Security** | **MFA on the root account**, root access keys, open security group ports, public snapshots, S3 bucket permissions, exposed access keys |
+| **Fault tolerance** | RDS **Multi-AZ** not in use; missing or old **EBS snapshots** |
+| **Service limits** | Usage approaching a quota: **yellow at 80%**, **red at 100%** |
+
+The other two categories are **Performance** and **Operational Excellence**. **All cost optimization checks** need a qualifying paid plan, as do the fault tolerance checks other than the free one listed below.
+
+### 🎯 Alerts and Fixes
+
+*   **Amazon EventBridge** can react when a check item's status changes, for example by sending to **SNS** or running a **Lambda** function.
+*   This needs **Business Support+, Enterprise Support or Unified Operations**.
+*   Trusted Advisor events are sent to **us-east-1**, on a best-effort basis.
+*   Trusted Advisor **recommends**. For automatic fixes, you build the action yourself, such as a Lambda function.
+
+### 🎯 Which Service?
+
+| Need | Service |
+|---|---|
+| Broad best-practice recommendations across the account | **Trusted Advisor** |
+| Track resource configuration and check it against rules | **AWS Config** |
+| Find software vulnerabilities | **Amazon Inspector** |
+| Size resources based on usage | **Compute Optimizer** |
 
 ---
 

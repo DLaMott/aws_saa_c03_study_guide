@@ -95,6 +95,24 @@ Once processed, the data can be sent back to AWS.
 
 📝 **Note:** The Snowball service is primarily for data migrations and edge computing.
 
+
+### 🎯 Snow Exam Clues and Availability
+
+⚠️ **Time-sensitive:** AWS notices say support for **Snowball Edge** ends **31 Dec 2026** in commercial Regions (AWS notes exceptions for some GovCloud and restricted-Region customers with active jobs). Existing customers should plan their move now.
+
+**Exam questions may still describe Snow devices; real new designs can't order them.**
+
+| Clue in the question | Older exam answer | New design today |
+|---|---|---|
+| Large one-time transfer; network would take **too long** | **Snowball Edge** | **AWS Data Transfer Terminal** (physical) or a partner |
+| Network is sufficient | **DataSync** | **DataSync** |
+| Local compute where connectivity is limited | **Snowball Edge Compute Optimized** | **AWS Outposts** or another suitable edge option |
+| Archive transferred data to Glacier | Import to **S3**, then use a **lifecycle rule** | Transfer to S3, using the needed storage class or lifecycle rule |
+
+- In Snowball exam questions, data is imported into **S3**, not straight into a Glacier class.
+- Quick estimate: **100 TB over 1 Gbps** takes about **12 days**, even in the notes' simplified calculation.
+- Older Snow facts: jobs use a **KMS key**; **OpsHub** helps manage and unlock devices.
+
 ---
 
 ## 2. AWS Snow Family: Ordering a Snow Device
@@ -256,7 +274,8 @@ Lustre is a distributed file system used for large-scale computing. Lustre is de
 
 It's a managed NetApp ONTAP file system on AWS.
 
-- Compatible with the NFS, SMB, and iSCSI protocols.
+- Compatible with the NFS, SMB, iSCSI and NVMe protocols.
+- Supports **NetApp SnapMirror** replication.
 - Use case: Move workloads that are already running on ONTAP or running on a NAS on your on-premises system into AWS.
 - Broad compatibility with different operating systems: Linux, Windows, and macOS, as well as VMware Cloud on AWS, WorkSpaces, AppStream, EC2, ECS, and EKS.
 - Storage will automatically shrink or grow (auto-scaling).
@@ -342,6 +361,37 @@ FSx for OpenZFS provides a ZFS file system on AWS.
 
 From an exam perspective, understand the differences between these four options. 🧐 The previous lecture covered the details for choosing the right one.
 
+
+## 🎯 Choosing an FSx File System
+
+| | **Windows File Server** | **Lustre** | **NetApp ONTAP** | **OpenZFS** |
+|---|---|---|---|---|
+| Protocols | **SMB** | Lustre | **NFS, SMB, iSCSI, NVMe** | **NFS** |
+| Clients | Windows and Linux | **Linux** | Linux, Windows, macOS | Linux, Windows, macOS (over NFS) |
+| Clue words | **Windows, SMB, Active Directory** | **HPC, ML training, S3-linked processing** | **NetApp, SnapMirror, multi-protocol** | **ZFS**, moving ZFS or Linux NFS workloads |
+| Multi-AZ | Option | See deployment types below | Option | Option |
+
+### Lustre Deployment Types
+
+| Lustre type | Use | If a file server fails |
+|---|---|---|
+| **Scratch** | Temporary, short-term processing | Data is **not replicated** and doesn't persist |
+| **Persistent** (SSD or HDD) | Longer-term storage and workloads | Data is replicated **within one AZ** |
+
+- ℹ️ Newer: Lustre **Intelligent-Tiering** storage replicates data **across AZs**.
+- A Lustre file system linked to **S3** shows objects as files, and results can be written **back to S3**.
+
+### Exam Clues
+
+- **Windows** shared files with SMB and **Active Directory** → **FSx for Windows File Server**.
+- Very fast shared storage for **HPC or ML**, especially processing **S3** data → **FSx for Lustre**.
+- Move **NetApp** storage, use **SnapMirror**, or serve **NFS and SMB** from NetApp features → **FSx for NetApp ONTAP**.
+- Move **ZFS** workloads and keep ZFS **snapshots and clones** → **FSx for OpenZFS**.
+- Ordinary shared **Linux NFS** storage with automatic capacity and no special file-system requirement → **Amazon EFS**.
+- ⚠️ **FSx File Gateway** is a different, on-premises access product and is **closed to new customers**.
+
+---
+
 ---
 
 ## 6. AWS Storage Gateway
@@ -385,7 +435,7 @@ There are several types of Storage Gateways, each designed for specific scenario
 2.  Volume Gateway
 3.  Tape Gateway
 
-> Note: FSx File Gateway was also there, but it is **no longer available to new customers since Oct 28, 2024** (existing customers can still use it). You can assume it will not appear at the exam after June 2025.
+> Note: FSx File Gateway was also there, but it is **no longer available to new customers since Oct 28, 2024** (existing customers can still use it).
 
 Let's examine each in detail.
 
@@ -560,6 +610,9 @@ The Transfer Family service (e.g., Transfer for FTP) assumes an IAM role to read
 
 To secure the Transfer Family services, you can authenticate users using an external authentication system like Active Directory or LDAP.
 
+
+📝 **Note:** Transfer Family also supports **AS2** (Applicability Statement 2), used for **business-to-business** file exchange, such as payments and ERP integrations.
+
 ---
 
 ## 9. AWS DataSync
@@ -643,6 +696,19 @@ To reiterate:
 *   Synchronization is not continuous; it's a scheduled task (hourly, daily, weekly).
 *   DataSync preserves metadata and file permissions.
 *   You need to run DataSync agents when connecting to an NFS or SMB server.
+
+### 🎯 DataSync vs. Storage Gateway vs. Transfer Family
+
+| Need | Choose |
+|---|---|
+| Move or copy data, **once or on a schedule** | **DataSync** |
+| On-premises apps need **ongoing access** to cloud-backed storage | **Storage Gateway** |
+| Partners keep using **SFTP, FTPS, FTP or AS2** | **Transfer Family** |
+| Fast local access to the **whole** dataset | **Volume Gateway, stored** |
+| Primary data in AWS, with **frequently used data cached** locally | **Volume Gateway, cached** |
+
+*   **DataSync moves data. Storage Gateway keeps providing access to it.**
+
 ---
 
 ## 10. AWS Storage Options: A Comprehensive Overview 🗄️

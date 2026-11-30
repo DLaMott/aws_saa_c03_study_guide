@@ -73,6 +73,9 @@ How it works:
 
 💡 **Tip:** Use the CSV report as a starting point to create or improve lifecycle rules.
 
+
+⚠️ **Note (2026):** Since **16 Jul 2026**, lifecycle rules can move objects to **Standard-IA** and **One Zone-IA** as soon as **day 0**. Older exam questions may still require **30 days** in Standard first. The new class's **minimum storage duration** is still billed. Objects **smaller than 128 KB don't transition by default**.
+
 ---
 
 ## 2. Creating Lifecycle Rules for S3 Buckets
@@ -473,6 +476,9 @@ Here are several ways to optimize S3 performance:
     ```
 
     Or, requesting only the first 50 bytes to retrieve file headers.
+
+
+⚠️ **S3 Select** (SQL on a **single** object) is **closed to new customers**; existing customers can still use it. It may appear in older exam questions. To query data in S3 with SQL, use **Athena**.
 
 ---
 

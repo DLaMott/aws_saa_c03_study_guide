@@ -39,7 +39,7 @@
 
 ### Key Rotation
 - **AWS Managed**: Auto-rotated every 1 year
-- **Customer Managed**: Auto-rotation (1 year default, configurable 90-2560 days) OR on-demand
+- **Customer Managed**: automatic only for **symmetric, KMS-generated** keys (1 year default, 90-2560 days); see **Which Keys Can Rotate?**
 - **Imported Keys**: No auto-rotation; on-demand rotation (after importing new material) or manual
 - ⚠️ **Key Point**: Old key versions retained for decryption - rotation NEVER breaks decryption
 - Decryption fails ONLY if key is disabled/deleted
@@ -132,6 +132,40 @@ aws ssm get-parameters-by-path --path /my-app/dev --recursive --with-decryption
 - Auto-synchronized
 - Use cases: DR, multi-region apps, replicated RDS
 
+
+## ⚖️ SECRETS MANAGER vs PARAMETER STORE
+
+| | **Secrets Manager** | **Parameter Store** |
+|---|---|---|
+| Built for | **Secrets** and their lifecycle | **Configuration** and secure values |
+| Built-in rotation | **Yes** | **No** |
+| Maximum value | **64 KB** | **4 KB** standard, **8 KB** advanced |
+| Hierarchical paths | Name can include `/` | **Yes**, with get-by-path and path-based IAM |
+| Encryption | Always encrypted with KMS | **SecureString** uses KMS |
+| Cross-account | **Resource policy** | **Advanced parameters only**, shared with **AWS RAM** |
+| Cost | Per secret and API call | Standard storage has no extra charge; advanced costs extra |
+
+- Clue: "**automatically rotate** database credentials" → **Secrets Manager**.
+- Clue: "application **configuration**, feature flags, or lowest-cost storage with **no rotation**" → **Parameter Store**.
+- You **can't change** an advanced parameter back to standard.
+
+---
+
+## 🔄 SECRET ROTATION
+- **Managed rotation (no Lambda):** includes the **master user credentials** for Aurora, RDS and DocumentDB, and Redshift admin passwords, when those services manage the secret.
+- **Other secrets**, such as custom API keys or other database users, generally use a **Lambda rotation function**.
+- Applications should **fetch the current value at runtime** and refresh cached copies, including after a failed login following rotation.
+
+## 🤝 CROSS-ACCOUNT ACCESS
+- **Secrets Manager:** allow access in the **secret's resource policy** and the caller's **IAM policy**. Use a **customer managed KMS key** (not `aws/secretsmanager`) and allow the caller to use it.
+- **Parameter Store:** share an **advanced** parameter with **AWS RAM** (read-only). A shared **SecureString** needs a customer managed key shared separately. Some AWS integrations don't support shared parameters.
+
+## 🔑 USING SECRETS SAFELY
+- Give the EC2 instance, Lambda function or ECS task an **IAM role** with access to **only** the secrets it needs (plus KMS permission where required).
+- The app reads the value **at runtime**. Don't put passwords in source code, machine images or config files in the repository.
+
+---
+
 ---
 
 ## 🎫 AWS CERTIFICATE MANAGER (ACM)
@@ -215,9 +249,18 @@ aws ssm get-parameters-by-path --path /my-app/dev --recursive --with-decryption
 ### Shield Advanced ($3,000/month)
 - Enhanced DDoS mitigation
 - Protected resources: EC2, ELB, CloudFront, Global Accelerator, Route 53
-- **24/7 DDoS Response Team**
-- **DDoS Cost Protection**
-- **Auto-creates WAF rules** for Layer 7 attacks
+- **24/7 Shield Response Team (SRT)** (older material says DRT); contacting it also needs a **qualifying paid support plan** (docs say Business or Enterprise)
+- **DDoS cost protection**: **service credits you request**, with conditions; not an automatic refund
+- **Layer 7 mitigation** using AWS WAF
+
+
+### Shield Advanced Fine Print
+- Subscribing doesn't protect everything: you **choose which resources** to protect. EC2 is protected through its **Elastic IP**.
+- **Response team (SRT):** needs Shield Advanced **and** a qualifying paid support plan (AWS Shield docs name **Business** or **Enterprise**; support plan names are changing).
+- **Cost protection:** you must **request** credits through a billing support case **within 15 days after the billing month** of the attack. Conditions and eligible charges apply.
+- ⚠️ **Note (2026):** from **26 Mar 2026**, the WAF **Anti-DDoS managed rule group** is the default for web-layer (Layer 7) mitigation, replacing the older automatic mitigation feature for new customers. Older exam questions may just say Shield Advanced **creates WAF rules automatically**.
+
+---
 
 ---
 
@@ -330,6 +373,105 @@ aws ssm get-parameters-by-path --path /my-app/dev --recursive --with-decryption
 - Publicly accessible buckets
 - Cross-account shared buckets
 
+
+
+## 🔐 KMS KEY ACCESS
+- Every KMS key has a **key policy**, and it is **Regional**.
+- **IAM policies alone can't grant access** unless the **key policy allows IAM** to do so. The **default** key policy enables this for the account.
+- A key policy can also grant a **named principal** access directly. An **explicit deny** blocks access.
+- **Cross-account:** the key policy must allow the other account, **and** an identity there needs IAM permission.
+
+---
+
+## 🔁 WHICH KEYS CAN ROTATE?
+
+| Rotation | Which keys |
+|---|---|
+| **Automatic** (every 365 days by default; set 90–2,560 days) | **Symmetric encryption** keys with **KMS-generated** material |
+| **On demand** | Symmetric encryption keys with KMS-generated **or imported** material |
+| **Manual only** | **Asymmetric**, **HMAC** and **custom key store** keys |
+
+- **AWS managed keys** rotate **yearly**, and you can't change that.
+- For manual rotation, create a new key and point an **alias** to it. Keep the old key to decrypt old data.
+
+---
+
+## 🧱 AWS CLOUDHSM
+- **Dedicated, single-tenant** hardware security modules (HSMs) in AWS. **You manage the HSM users and keys**, outside IAM user management.
+- Clusters in FIPS mode use **FIPS 140-2 or 140-3 Level 3** validated HSMs, depending on the HSM.
+- For high availability, put **multiple HSMs across AZs** in the cluster.
+- Uses: **single-tenant** compliance requirements, **SSL/TLS offload**, private keys for your own **certificate authority**, and **Oracle Transparent Data Encryption**.
+
+| | **KMS (standard key store)** | **CloudHSM** |
+|---|---|---|
+| Hardware | **Shared**, AWS-managed (FIPS 140-3 Level 3 validated) | **Single-tenant** cluster |
+| Who runs keys | You control keys through KMS policies | **You** manage HSM users and keys |
+| AWS service integration | Broad and simple | Through your applications, or a **KMS CloudHSM key store** |
+| Pick when | Most encryption needs | Requirements **explicitly** demand single-tenant HSMs or direct HSM control |
+
+- ⚠️ **"FIPS Level 3" alone no longer decides it:** AWS says standard KMS HSMs are also Level 3 validated (China Regions differ). Older material calls KMS Level 2. Look for **single-tenant** or **full HSM control**.
+- **KMS custom key stores:** **CloudHSM key store** (your cluster) or **external key store** (keys outside AWS; AWS doesn't recommend it for most cases). They support **symmetric encryption** keys only.
+
+---
+
+## ✉️ ENVELOPE ENCRYPTION & KEY DELETION
+- KMS `Encrypt` limit: **4 KB**
+- Bigger data → `GenerateDataKey` → encrypt locally → store the **encrypted** data key with the data
+- Key deletion waits **7–30 days** (default 30); cancel before it ends
+- Stop use now, reversibly → **disable** the key
+
+---
+
+## 🧰 MORE SECURITY SERVICES
+- **WAF Count** = test a rule without blocking
+- **Security Hub** = findings and compliance checks in one place (docs: **Security Hub CSPM** does the checks)
+- **Detective** = **root cause** of findings
+- **Artifact** = download **AWS compliance reports**
+
+---
+
+
+## 🧭 PROTECTION SERVICE CLUES
+
+| Clue in the question | Choose |
+|---|---|
+| Block **SQL injection** or **XSS**; **rate limit** web requests | **AWS WAF** |
+| Basic Layer 3/4 DDoS protection at no extra cost | **Shield Standard** |
+| DDoS **expert help** and **cost protection** | **Shield Advanced** |
+| Apply security rules across **many accounts**, including new ones | **Firewall Manager** |
+| Inspect **VPC traffic**; stateful rules, intrusion prevention, domain filtering | **Network Firewall** |
+| Instance-level **allow** rules | **Security group** |
+| Subnet-level rule that can **deny an IP** | **Network ACL** |
+
+- **WAF doesn't attach to an NLB.** WAF **Count** tests a rule without blocking.
+- **Firewall Manager** needs **AWS Organizations** with an administrator account, and **AWS Config** enabled.
+
+---
+
+## 🕵️ DETECTION SERVICE CLUES
+
+| Clue in the question | Choose |
+|---|---|
+| Detect **threats** or suspicious activity | **GuardDuty** |
+| Find **software vulnerabilities** (CVEs) or unintended network exposure | **Inspector** |
+| Find **sensitive data / PII in S3** | **Macie** |
+| **Collect findings** and check security standards | **Security Hub** (docs: Security Hub CSPM for standards checks) |
+| Investigate the **root cause** of a finding | **Detective** |
+| Download **AWS compliance reports** | **Artifact** |
+
+- GuardDuty's **foundational** sources are CloudTrail **management** events, **VPC Flow Logs** and **Route 53 Resolver DNS** logs. It reads them itself; DNS coverage requires the AWS DNS resolver. Other protections, such as S3 data events, are **optional**.
+
+---
+
+
+## 📑 AWS ARTIFACT
+- Free, on-demand downloads of **AWS security and compliance reports** (for example SOC, PCI, ISO)
+- Also used to review, accept and track **AWS agreements**
+- Exam clue: "an **auditor** needs proof of **AWS's** compliance"
+- It does **not** check whether **your** resources comply → use services such as **AWS Config**
+
+---
+
 ---
 
 ## 📋 EXAM KEY POINTS
@@ -388,7 +530,7 @@ aws ssm get-parameters-by-path --path /my-app/dev --recursive --with-decryption
 
 | Service | Cost |
 |---------|------|
-| KMS Customer Managed Key | $1/month + $0.03/10K calls |
+| KMS Customer Managed Key | $1/month + $0.03/10K calls (the first two rotations each add $1/month) |
 | SSM Parameter Store Standard | FREE |
 | SSM Parameter Store Advanced | $0.05/param/month |
 | Secrets Manager | $0.40/secret/month + $0.05/10K calls |
@@ -446,4 +588,3 @@ aws ssm get-parameters-by-path --path /my-app/dev --recursive --with-decryption
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

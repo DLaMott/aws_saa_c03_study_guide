@@ -121,8 +121,8 @@
 | NLP (Natural Language Processing) | **Amazon Comprehend** |
 | Detect and return useful information from unstructured clinical text | **Amazon Comprehend Medical** |
 | Build ML Models | **Amazon SageMaker** |
-| Document Search Service | **Amazon Kendra** |
-| Machine learning service for building recommendations and personalized experiences | **Amazon Personalize** |
+| Document Search Service | **Amazon Kendra** (⚠️ closed to new customers since 30 Jul 2026) |
+| Machine learning service for building recommendations and personalized experiences | **Amazon Personalize** (out of exam scope) |
 | Extract text, handwriting, and data from scanned documents | **Amazon Textract** |
 
 ---
@@ -146,7 +146,7 @@
 
 | Key | Service |
 |-----|---------|
-| IP Multicast | **Transit Gateway** (only AWS service that supports IP multicast) |
+| IP Multicast between VPCs | **Transit Gateway** |
 | Privately access AWS services without internet, most services | **VPC Interface Endpoints** (PrivateLink) |
 | Privately access S3 and DynamoDB, free, gateway in route table | **VPC Gateway Endpoints** |
 | Capture IP traffic information | **VPC Flow Logs** → S3, CloudWatch Logs, or Kinesis Data Firehose |
@@ -172,6 +172,8 @@
 | Symmetric encryption (AES-256), integrated services | **KMS Symmetric Keys** |
 | Asymmetric encryption, encrypt outside AWS | **KMS Asymmetric Keys (RSA/ECC)** |
 | Free, used with SSE-S3, SSE-DynamoDB | **AWS Owned Keys** |
+| **Single-tenant** HSMs where you manage users and keys | **AWS CloudHSM** |
+| SSL/TLS offload or Oracle TDE keys in your own HSMs | **AWS CloudHSM** |
 | Free, start with `aws/<service-name>` | **AWS Managed Keys** |
 | Custom keys, $1/month | **Customer Managed Keys** |
 | Automatic rotation every 1 year | **AWS Managed Keys** |
@@ -201,7 +203,7 @@
 | Define maximum permissions for users/roles | **IAM Permission Boundaries** |
 | Proxy users to on-premise AD | **AD Connector** |
 | Manage users in AWS with MFA | **AWS Managed Microsoft AD** |
-| Simple AD without on-premise integration | **Simple AD** |
+| Simple AD without on-premise integration | **Simple AD** (⚠️ closed to new customers since 30 Jul 2026) |
 
 ---
 
@@ -354,6 +356,15 @@
 | Data transfer between SaaS and AWS (Salesforce, SAP, etc.) | **Amazon AppFlow** |
 | Web and mobile application development tool | **AWS Amplify** |
 | Automatically start/stop services to reduce costs | **Instance Scheduler on AWS** |
+| Existing message-broker app (**ActiveMQ / RabbitMQ**), minimal rewrite | **Amazon MQ** |
+| Disaster recovery for **servers** using continuous replication | **AWS Elastic Disaster Recovery (DRS)** |
+| AWS infrastructure **in your own data center** | **AWS Outposts** |
+| Low latency to users near a **metro area** | **AWS Local Zones** |
+| Application compute at the **5G carrier edge** | **AWS Wavelength** |
+| One operation across many **existing S3 objects** | **S3 Batch Operations** |
+| **Trace a request** through multiple services | **AWS X-Ray** |
+| Download **AWS compliance reports** and manage AWS agreements | **AWS Artifact** |
+| CloudFront **custom-domain viewer certificate** from ACM | Request or import it in **us-east-1** |
 
 ---
 
@@ -409,7 +420,7 @@
    - File System (Linux, multiple EC2) → **EFS**
    - Block Storage (single EC2) → **EBS**
    - Ephemeral High Performance → **Instance Store**
-   - Data Migration (petabytes) → **Snowball**
+   - Data Migration (petabytes, older exam answer) → **Snowball** (⚠️ closed to new customers)
    - Edge Computing → **Snowball Edge**
 
 7. **Load Balancer Selection**
@@ -441,6 +452,55 @@
     - On-premises to AWS → **VPN, Direct Connect**
     - Global traffic routing → **Route 53, Global Accelerator**
     - CDN → **CloudFront**
+
+
+## 🪤 CLASSIC EXAM TRAPS
+
+| Tempting idea | What to remember |
+|---|---|
+| Read from the **RDS Multi-AZ** standby | A classic Multi-AZ **DB instance** standby serves no reads → **read replica**. (Multi-AZ **DB clusters** have readable standbys) |
+| **CNAME** at the zone apex | Not allowed → Route 53 **alias** record |
+| Deny an IP in a **security group** | Allow rules only. Subnet-level block → **NACL**; web requests, especially behind CloudFront → **WAF IP set** where the web filter sees the user's address |
+| Reach S3 privately through a **NAT Gateway** | For same-Region access from a VPC → **S3 gateway endpoint** (no extra charge) |
+| One **zonal NAT Gateway** for all AZs | Use **one per AZ**. (Newer **regional** NAT Gateway mode spans AZs) |
+| Long job on **Lambda** | Check the timeout: exam material likely says **15 min** (on-demand limit became **30 min** on 19 Nov 2026) |
+| Mount **EFS** on Windows | EFS is for Linux → **FSx for Windows File Server** |
+| Snow import straight to **Glacier** | Import to **S3**, then **lifecycle** rule |
+| **VPC peering** passes traffic through | It isn't **transitive** → direct peering or **Transit Gateway** |
+| Turn on encryption for an existing **RDS** database | **Snapshot → encrypted copy → restore**. EBS: snapshot → encrypted copy or volume → swap |
+| **CloudHSM** is the only choice for FIPS Level 3 | **KMS** HSMs are also Level 3. Choose **CloudHSM** for **single-tenant** HSMs under your control |
+| **Shield Standard** filters web application attacks | Use **WAF** for web request rules; Shield Standard covers common network and transport attacks |
+| **SCP** restricts the management account | It doesn't |
+| Replay old **DynamoDB Streams** data | Streams keep **24 hours**; need longer → **Kinesis Data Streams** with enough retention |
+| Add an **LSI** later | Only when the table is created → add a **GSI** |
+| **ALB** for a fixed IP requirement | **NLB** (or Global Accelerator, depending on the need) |
+| **CloudFront** for a custom UDP app | **Global Accelerator** (TCP and UDP) |
+| **Parameter Store** rotates passwords itself | **Secrets Manager** has automatic rotation |
+| **SNS** alone holds messages for offline workers | **SNS → one SQS queue per consumer** (handle retention and failures) |
+| **Direct Connect** is private, so encrypted | Not by default → **VPN over Direct Connect**, or **MACsec** where supported |
+
+## 🧱 MUST-KNOW COMBINATIONS
+
+| Need | Common combination |
+|---|---|
+| Serverless web app | **CloudFront + S3** (static files) and **API Gateway + Lambda + DynamoDB** (application) |
+| One event, several independent workers | **SNS → multiple SQS queues** |
+| Protect a web app | **CloudFront + WAF + Shield** in front of **ALB** |
+| Stream processing | **Kinesis Data Streams → Lambda → DynamoDB or S3** |
+| Query and chart a data lake | **S3 + Glue + Athena + QuickSight** |
+| Migrate | **DataSync** (files) · **DMS** (database data) · **MGN** (servers) |
+| Sign in app users **and** give them AWS credentials | **Cognito user pool + identity pool** |
+
+## ⏱️ EXAM-DAY METHOD
+
+1. Find **what's being asked** and the key phrase (reading the last sentence first can help).
+2. Read **every requirement**; eliminate answers that miss one.
+3. Among the rest, use the phrase: **cost-effective**, **least operational overhead**, **highly available**.
+4. Match the failure: an **AZ** failure → Multi-AZ; a **Region** failure → a multi-Region plan.
+5. **65 questions in 130 minutes** (about 2 minutes each). Flag hard ones and move on.
+6. **Answer every question**; wrong answers cost nothing.
+
+---
 
 ---
 

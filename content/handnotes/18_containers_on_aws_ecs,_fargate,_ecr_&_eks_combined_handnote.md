@@ -5,8 +5,8 @@
 ### What is ECS?
 - **Container orchestration** service
 - **Run Docker containers** on AWS
-- **Fully managed** service
-- **No infrastructure** to manage
+- **Managed** orchestration service
+- With **Fargate** there are no servers to manage; with the **EC2** launch type **you manage the instances**
 
 ### ECS Components
 - **Clusters**: Group of EC2 instances or Fargate
@@ -51,6 +51,19 @@
 - **CPU**: 256 CPU units = 0.25 vCPU
 - **Memory**: Specified in MB
 - **Fargate**: CPU & memory combinations (see AWS docs)
+
+
+## 🔑 TWO TASK ROLES
+
+| | **Task execution role** | **Task role** |
+|---|---|---|
+| Used by | ECS/Fargate **agent** | **Your application** in the container |
+| For | **Pull ECR images**, send logs, retrieve secrets for injection | Call S3, DynamoDB, SQS and other AWS services |
+| Clue | "Task **can't pull** the image or send logs" | "Application gets **AccessDenied**" |
+
+- With the EC2 launch type, the **instance role** also gives the container instance and its agent permissions. Prefer a **task role** for application permissions.
+
+---
 
 ---
 
@@ -101,7 +114,7 @@
 ### Features
 - ✅ **Serverless** containers
 - ✅ **No EC2** instances to manage
-- ✅ **Automatic scaling**
+- ✅ **Task scaling** with ECS Service Auto Scaling (configure it)
 - ✅ **Pay per task**
 
 ### Pricing
@@ -168,6 +181,52 @@
 - **Storage**: $0.10 per GB/month
 - **Data transfer**: Standard AWS data transfer pricing
 
+
+
+## 🌐 ECS NETWORKING & SCALING
+- **`awsvpc`:** each task gets its own **network interface** and **security group**. Fargate tasks each get their own network interface.
+- **ALB dynamic port mapping:** on EC2, several copies of a task can use **different host ports** on one instance.
+- **Fargate Spot:** discounted, **interruptible** tasks with a **2-minute warning**. Use for fault-tolerant work. **EKS Fargate doesn't support it.**
+- **Queue workers:** scale ECS tasks on **backlog per task** (visible SQS messages ÷ running tasks). Protect busy tasks from scale-in where needed.
+
+---
+
+## 💾 CONTAINER STORAGE
+
+| Need | Storage |
+|---|---|
+| **Shared, persistent** files across tasks and AZs | **EFS** |
+| Block storage for a task | **EBS** (ECS supports it; volumes created for **service** tasks are temporary) |
+| File access to data in S3 | **S3 Files** (newer ECS option) |
+| **EKS on Fargate** persistent storage | **EFS** (not EBS) |
+
+---
+
+## 🧭 CONTAINER EXAM CLUES
+
+| Clue in the question | Choose |
+|---|---|
+| Containers, AWS-native, no Kubernetes requirement | **ECS** |
+| Existing **Kubernetes** tools, or portability across environments | **EKS** |
+| Containers with **no servers to manage** | **Fargate** (works with ECS or EKS) |
+| Containers need **GPUs** or instance-level control | **EC2** capacity, not Fargate |
+| Store private container images and scan them | **ECR** |
+
+---
+
+## 🎮 GPU CONTAINERS
+- ⚠️ **Fargate has no GPU support** → use ECS or EKS on **GPU EC2 instances**
+
+---
+
+
+## 🏠 CONTAINERS ON YOUR OWN SERVERS
+- **ECS Anywhere** = your servers, **AWS** control plane (no ELB integration)
+- **EKS Anywhere** = your infrastructure, **you** run Kubernetes
+- **EKS Distro** = just the Kubernetes distribution EKS uses
+
+---
+
 ---
 
 ## ⚠️ CRITICAL EXAM POINTS
@@ -199,4 +258,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

@@ -78,6 +78,36 @@
 - **Storage**: $0.30/GB-month (Standard), $0.016/GB-month (IA, cut from $0.025 in Nov 2023), $0.008/GB-month (Archive)
 - **Throughput**: Bursting (included), Provisioned ($6/MBps-month)
 
+
+## 🗂️ AMAZON FSx FAMILY
+
+| | **Windows File Server** | **Lustre** | **NetApp ONTAP** | **OpenZFS** |
+|---|---|---|---|---|
+| Protocols | **SMB** | Lustre | **NFS, SMB, iSCSI, NVMe** | **NFS** |
+| Clients | Windows and Linux | **Linux** | Linux, Windows, macOS | Linux, Windows, macOS (over NFS) |
+| Clue words | **Windows, SMB, Active Directory** | **HPC, ML training, S3-linked processing** | **NetApp, SnapMirror, multi-protocol** | **ZFS**, moving ZFS or Linux NFS workloads |
+| Multi-AZ | Option | See deployment types below | Option | Option |
+
+### Lustre Deployment Types
+
+| Lustre type | Use | If a file server fails |
+|---|---|---|
+| **Scratch** | Temporary, short-term processing | Data is **not replicated** and doesn't persist |
+| **Persistent** (SSD or HDD) | Longer-term storage and workloads | Data is replicated **within one AZ** |
+
+- ℹ️ Newer: Lustre **Intelligent-Tiering** storage replicates data **across AZs**.
+- A Lustre file system linked to **S3** shows objects as files, and results can be written **back to S3**.
+
+### FSx Exam Clues
+- **Windows** shared files with SMB and **Active Directory** → **FSx for Windows File Server**.
+- Very fast shared storage for **HPC or ML**, especially processing **S3** data → **FSx for Lustre**.
+- Move **NetApp** storage, use **SnapMirror**, or serve **NFS and SMB** from NetApp features → **FSx for NetApp ONTAP**.
+- Move **ZFS** workloads and keep ZFS **snapshots and clones** → **FSx for OpenZFS**.
+- Ordinary shared **Linux NFS** storage with automatic capacity and no special file-system requirement → **Amazon EFS**.
+- ⚠️ **FSx File Gateway** is a different, on-premises access product and is **closed to new customers**.
+
+---
+
 ---
 
 ## 🗄️ EBS vs EFS vs FSx
@@ -86,7 +116,7 @@
 |---------|-----|-----|-----|
 | **Type** | Block storage | File storage | File storage |
 | **Access** | Single EC2 | Multiple EC2 | Multiple EC2/on-prem |
-| **Protocol** | Block | NFS | NFS, SMB, Lustre |
+| **Protocol** | Block | NFS | Depends on type: SMB, Lustre, NFS, iSCSI, NVMe |
 | **Use Case** | Boot volumes, databases | Shared files | Windows, Lustre HPC |
 
 ---
@@ -124,11 +154,12 @@
 - **Physical device** for data transfer
 - **210 TB** (Storage Optimized) or **28 TB** NVMe (Compute Optimized). The older 80 TB / 42 TB models were discontinued in Nov 2024
 - ⚠️ Closed to new customers since Nov 7, 2025 (AWS suggests DataSync or AWS Data Transfer Terminal)
+- ⚠️ **Time-sensitive:** AWS notices say support for **Snowball Edge** ends **31 Dec 2026** in commercial Regions (AWS notes exceptions for some GovCloud and restricted-Region customers with active jobs). Existing customers should plan their move now.
 - **Use cases**: Large data transfers, offline processing
 
 ### Snowmobile
 - ⚠️ **Retired in 2024** — keep only for older exam questions
-- **Exabyte-scale** data transfer
+- **Petabyte-scale and larger** data transfer
 - **45-foot shipping container**
 - **Up to 100 PB** per Snowmobile
 - ✅ **Use case**: Massive data center migrations
@@ -137,6 +168,58 @@
 - **Large data transfers** (faster than internet)
 - **Offline processing** (compute on device)
 - **Data center migrations**
+
+
+## 🔄 AWS DATASYNC
+- **Moves or copies data**, one time or **on a schedule** (not continuous)
+- On-premises **NFS, SMB, HDFS or object storage** ↔ **S3, EFS, FSx**
+- **Agent** for on-premises; **no agent** between AWS storage services
+- **Preserves file permissions and metadata**
+- **Bandwidth limits** protect your network
+
+---
+
+## 📤 AWS TRANSFER FAMILY
+- Managed file transfer into **S3 or EFS**
+- **SFTP, FTPS, FTP, AS2** (AS2 = business-to-business exchange); also browser-based transfers
+- ⚠️ FTP is **unencrypted**
+- ✅ **Use case**: partners keep their existing SFTP workflow, with no servers to manage
+
+---
+
+## 🧭 WHICH TRANSFER SERVICE?
+
+| Need | Choose |
+|---|---|
+| Move or copy data, **once or on a schedule** | **DataSync** |
+| On-premises apps need **ongoing access** to cloud-backed storage | **Storage Gateway** |
+| Partners keep using **SFTP, FTPS, FTP or AS2** | **Transfer Family** |
+| Fast local access to the **whole** dataset | **Volume Gateway, stored** |
+| Primary data in AWS, with **frequently used data cached** locally | **Volume Gateway, cached** |
+
+- Offline transfer → see the Snow Family availability note above
+- ℹ️ **FSx File Gateway** (on-premises access to FSx for Windows) is **closed to new customers**
+- ℹ️ Storage Gateway **Hardware Appliance**: sales ended **12 May 2025**; existing ones are supported until May 2028
+
+---
+
+
+## 🧭 SNOW EXAM CLUES
+
+**Exam questions may still describe Snow devices; real new designs can't order them.**
+
+| Clue in the question | Older exam answer | New design today |
+|---|---|---|
+| Large one-time transfer; network would take **too long** | **Snowball Edge** | **AWS Data Transfer Terminal** (physical) or a partner |
+| Network is sufficient | **DataSync** | **DataSync** |
+| Local compute where connectivity is limited | **Snowball Edge Compute Optimized** | **AWS Outposts** or another suitable edge option |
+| Archive transferred data to Glacier | Import to **S3**, then use a **lifecycle rule** | Transfer to S3, using the needed storage class or lifecycle rule |
+
+- In Snowball exam questions, data is imported into **S3**, not straight into a Glacier class.
+- Quick estimate: **100 TB over 1 Gbps** takes about **12 days**, even in the notes' simplified calculation.
+- Older Snow facts: jobs use a **KMS key**; **OpsHub** helps manage and unlock devices.
+
+---
 
 ---
 
@@ -174,4 +257,3 @@
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

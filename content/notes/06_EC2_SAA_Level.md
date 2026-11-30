@@ -154,6 +154,15 @@ Releasing an Elastic IP:
 
 📝 **Note:** Remember to terminate your EC2 instances and release any unused Elastic IPs to avoid incurring charges.
 
+
+### 🎯 Instance Metadata and IMDSv2
+
+*   Code on an instance can read facts about itself from `http://169.254.169.254/latest/meta-data/`, including temporary credentials for its IAM role.
+*   **IMDSv1** is a simple request and response.
+*   **IMDSv2** requires a **session token**: send a `PUT` to `/latest/api/token` (lifetime up to 6 hours), then include the token in each request. This protects against attacks such as **SSRF** that trick an app into reading the metadata.
+*   To require it, set the instance metadata option `HttpTokens` to **required**. This can also be set as an account default for a Region or through the AMI. Check that your software supports IMDSv2 first.
+*   Exam signal: "protect instance credentials from SSRF" means **require IMDSv2**.
+
 ---
 
 ## 3. EC2 Placement Groups
@@ -220,6 +229,12 @@ partition1: [cassandra_node_1, cassandra_node_2]
 partition2: [cassandra_node_3, cassandra_node_4]
 partition3: [cassandra_node_5, cassandra_node_6]
 ```
+
+
+### 🎯 Placement Group Traps
+
+- **Count the instances for Spread:** at most **7 running instances per AZ** per group. For example, 20 instances need at least 3 AZs. For large distributed systems, consider **Partition**.
+- **Cluster** groups stay in **one AZ** and don't support most **burstable** instances, such as T2.
 
 ---
 
@@ -341,6 +356,12 @@ Here's how you can move ENIs between EC2 instances:
 This moves the private IP address associated with `eth1` from the first EC2 instance to the second. This is very useful for failover scenarios.
 
 📌 **Example:** If your EC2 instance is accessed via a private static IP address, you can move the IP address between instances for failover.
+
+
+### 🎯 ENI Exam Clues
+
+- **ENI failover** keeps the same private IP, but only within the **same AZ**.
+- An instance can have **more than one ENI**, for example to separate **application** and **management** traffic.
 
 ---
 
@@ -473,7 +494,7 @@ Hibernate aims to achieve a different state. When you hibernate an instance, the
 ### Important Considerations
 
 - Supports many instance families.
-- **Instance RAM size must be less than 150 GB.** ⚠️
+- **Instance RAM limit** ⚠️ **Linux: less than 150 GiB. Windows: 16 GiB or less.**
 - **Doesn't work for bare metal instances.**
 - Works with Linux and Windows. 🐧 🪟
 - The root volume must be an **EBS volume.**

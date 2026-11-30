@@ -185,6 +185,34 @@ Behind the scenes, the following happens:
 
 ![Single AZ to Multi AZ Conversion](img/Single_AZ_to_Multi_AZ_Conversion.png)  
 
+
+### 🎯 Compare the Three Options
+
+| | **Multi-AZ DB instance** | **Multi-AZ DB cluster** | **Read replica** |
+|---|---|---|---|
+| Copies | 1 standby | **2 readable** replicas | Up to 15 |
+| Serves reads | **No** | **Yes** | **Yes** |
+| Replication | Synchronous | **Semisynchronous** | Asynchronous |
+| Failover | **Automatic**, typically 60–120 s | **Automatic** | **Promotion is manual** |
+| Main use | High availability | High availability + reads | Scale reads; cross-Region option |
+
+- On older questions, plain "**Multi-AZ**" means the **DB instance** type: the standby can't serve reads.
+
+### 🎯 Database Exam Clues
+
+| Clue in the question | Choose |
+|---|---|
+| Keep backups **longer than 35 days** | **Manual snapshots** (or AWS Backup) |
+| Restore to a point in time within retention | **Automated backups (PITR)**, into a **new** database |
+| Need **operating system** access | **RDS Custom** or a database on **EC2** |
+| **Lambda** opens too many connections | **RDS Proxy** |
+| **Repeated identical** reads | **ElastiCache** |
+| **Different, heavy reporting** queries | **Read replica** |
+| Fast test copy of production **Aurora** | **Aurora cloning** |
+| Quickly undo a mistake in **Aurora MySQL**, backtrack already on | **Backtrack** |
+
+- When you delete an RDS instance, you can **choose to retain** its automated backups for their retention period. **Manual snapshots** stay until you delete them.
+
 ---
 
 ## 3. Creating Your First Amazon RDS Database Instance
@@ -394,6 +422,9 @@ In short:
 *   RDS manages everything for you.
 *   RDS Custom gives you full control over the OS and database (Oracle and Microsoft SQL Server only).
 
+
+⚠️ **Note (2026):** **RDS Custom for Oracle** ends support on **31 Mar 2027**. AWS recommends moving to Oracle on EC2. This notice does not cover RDS Custom for SQL Server.
+
 ---
 
 ## 5. Amazon Aurora
@@ -494,9 +525,13 @@ Aurora offers a range of features, including:
 *   Advanced monitoring
 *   Routine maintenance
 
-Aurora also includes a feature called **backtrack**, which allows you to restore data to any point in time without relying on backups.
+Aurora also includes a feature called **backtrack**, which **rewinds the existing cluster** to an earlier time without restoring to a new one.
 
-📝 **Note:** Backtrack relies on a different mechanism than traditional backups.
+*   **Aurora MySQL only**, with a window of up to **72 hours**.
+*   Turn it on when you **create** the cluster or **restore** a snapshot. You can't add it to an existing cluster by modifying it.
+*   ⚠️ **It is not a replacement for backups.**
+
+📝 **Note:** Backtrack uses a different mechanism from backups, so keep your backups as well.
 
 You can easily revert to a specific point in time, such as yesterday at 4:00 PM, and even adjust the restoration point if needed.
 
@@ -743,6 +778,9 @@ Migration Tools:
 
 These tools help migrate from SQL Server to Aurora PostgreSQL. Babelfish handles the translation of T-SQL queries into Aurora PostgreSQL.
 
+
+ℹ️ **Exam numbers vs. current docs:** exam material often says Aurora Global Database has **RPO about 1 second** and **RTO under 1 minute**. Current AWS recovery guidance is less specific: unplanned failover has an RPO **typically measured in seconds** and usually completes **within a few minutes**. A **planned switchover** has **no data loss**.
+
 ---
 
 ## 8. RDS & Aurora - Backup & Monitoring
@@ -764,7 +802,7 @@ Let's explore RDS backup options, covering automated backups, manual snapshots, 
 
 💡 **Tip:** Manual DB Snapshots can be used to save costs.
 
-Trick: in a stopped RDS database, you will still pay for storage. If you plan on stopping it for a short time, you should snapshot & restore instead.
+Trick: in a stopped RDS database, you still pay for storage, and RDS **starts it again automatically after 7 days**. If you won't need it for a **long** time, consider taking a snapshot, deleting it and restoring later.
 
 📌 **Example:**
 
@@ -831,13 +869,15 @@ You can **encrypt data at-rest** on your RDS and Aurora databases. This means th
 To encrypt an already existing unencrypted database:
 
 1.  Take a database snapshot from the unencrypted database. 📸
-2.  Restore the database snapshot as an encrypted database. 🔄
+2.  **RDS DB instance:** **copy** the snapshot **with encryption enabled**, then restore from the encrypted copy. 🔄
+3.  **Aurora:** copying an unencrypted cluster snapshot **can't** encrypt it. Instead, **restore** it into a new encrypted cluster and choose a KMS key. 🔑
+4.  Point the application to the new database.
 
 This process requires a snapshot and restore operation.
 
 ### In-Flight Encryption
 
-RDS and Aurora databases are configured for in-flight encryption by default, securing data transmitted between clients and the database.
+RDS and Aurora support **TLS** to encrypt data in transit. Check your engine's settings to **require** it; don't assume every connection must use TLS.
 
 *   Clients must use the TLS root certificates provided by AWS, available on the AWS website. 🛡️
 
@@ -875,6 +915,9 @@ To preserve Audit Logs for longer periods:
 # Configure RDS/Aurora to stream logs to CloudWatch Logs
 ```
 
+
+⚠️ **Note (2026):** New Aurora clusters created on or after **18 Feb 2026** are **encrypted at rest by default**. Older clusters aren't encrypted automatically.
+
 ---
 
 ## 10. Amazon RDS Proxy
@@ -906,7 +949,7 @@ The RDS Proxy supports:
 
 It doesn't require any code changes in your application. Just connect to your RDS Proxy instead of your RDS or Aurora database. ✅
 
-Another advantage of using an RDS Proxy is that it **enforces IAM authentication for your database**. This ensures that **users can only connect to your RDS database instance using IAM**. These credentials can be **securely stored in AWS Secrets Manager**. 🔐
+Another advantage of using an RDS Proxy is that it **can enforce IAM authentication** for clients connecting to the proxy. This is **optional**. Database credentials can be **securely stored in AWS Secrets Manager**. 🔐
 
 **If you need to enforce IAM authentication for your database, consider using RDS Proxy**.
 
@@ -976,7 +1019,7 @@ Here's a quick comparison of Redis and Memcached:
 
 *   Multi-AZ with auto-failover.
 *   Read replicas for scaling reads and high availability.
-*   Data durability using AOF persistence.
+*   Backups and replication help protect data. Normal replication is **asynchronous**, so recent data can be lost during failover (see the engine notes below).
 *   Backup and restore features.
 *   Supports sets and sorted sets (useful for leaderboards).
 
@@ -995,6 +1038,27 @@ Here's a quick comparison of Redis and Memcached:
 ⚠️ **Warning:** If you have an issue with Memcached, you may lose your entire cache.
 
 📝 **Note:** The exam may not heavily focus on choosing between Redis and Memcached, but it's good to understand the differences for reference.
+
+
+### 🎯 Engines Today
+
+- ElastiCache supports **Valkey**, **Redis OSS** and **Memcached**. Exam questions often just say **Redis**; for these comparisons, Valkey is in the same group.
+- **Valkey / Redis OSS:** replication, automatic failover and rich data types such as **sorted sets**.
+- **Memcached:** the **simplest**, **multi-threaded** option, with **no replication or automatic failover**.
+- Normal replication is **asynchronous**, so a failover **can lose a little recent data**.
+- ℹ️ Newer: **Valkey 9.0+** has an optional **durability** feature (Multi-AZ transaction log) with limits on instance types and configuration; it isn't available on ElastiCache Serverless.
+- ⚠️ Don't rely on **AOF** for high availability: for Redis OSS, AWS says **Multi-AZ and AOF can't be enabled together**.
+
+### 🎯 Caching Exam Clues
+
+| Clue in the question | Choose |
+|---|---|
+| The **same** database reads again and again | **ElastiCache** |
+| **Varied** or heavy reporting queries | **Read replica** (or an analytics service) |
+| Faster **DynamoDB** reads with little application change | **DAX** |
+| **Leaderboard** or ranking | **Valkey / Redis OSS sorted sets** |
+| Users are **logged out** when instances are replaced | Store sessions in **ElastiCache** or **DynamoDB** |
+| Cache **without changing application code** | Not a drop-in use of ElastiCache |
 
 ---
 
@@ -1155,6 +1219,18 @@ A key use case for Redis, especially for exam preparation, is creating a gaming 
 *   Clients accessing Amazon ElastiCache using Redis can access this real-time leaderboard without needing to program the feature application-side.
 
 You can leverage Redis with sorted sets to get access to your real-time leaderboard. This is a potential exam topic.
+
+
+### 🎯 Comparing the Strategies
+
+| | **Lazy loading** (cache-aside) | **Write-through** |
+|---|---|---|
+| When the cache is filled | On a **read miss** | On every **database write** |
+| Good | Caches only **requested** data | Cached data is kept **up to date** by writes |
+| Bad | Miss penalty; data **can go stale** | Extra work on writes; may cache data **never read**; a new node **starts empty** |
+
+- **TTL** limits how long data can stay stale, but doesn't guarantee it's fresh. It's often **combined** with either strategy.
+- Exam clue: "cached data must not be stale" → **write-through**. "Cache only what's requested" → **lazy loading**.
 
 ---
 

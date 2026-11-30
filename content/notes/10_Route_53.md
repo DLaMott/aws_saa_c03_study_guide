@@ -612,7 +612,7 @@ When working with AWS resources like Load Balancers or CloudFront, you often nee
 *   They point a hostname to a specific AWS resource.
     📌 **Example:** `app.mydomain.com` points to `blabla.amazonaws.com`.
 *   Alias records work for **both root domains** and **non-root domains**. This is a key advantage.
-*   Alias records are **free of charge**. 💰
+*   Alias queries **to AWS resources** are **free of charge**. 💰
 *   They have **native health check** capabilities. ✅
 
 Major Difference between CNAME and Alias Records (Exam may test on this)
@@ -621,13 +621,13 @@ Major Difference between CNAME and Alias Records (Exam may test on this)
 
 ### Alias Record Details
 
-*   Alias records are exclusively mapped to AWS resources.
+*   Alias records point to supported **AWS resources**, or to **another record in the same hosted zone**.
 *   📌 **Example:** You can create an alias record of type A for `example.com`, with the value being the DNS name of your load balancer.
 *   Alias records are an extension to standard DNS functionality.
 *   If the underlying resource (e.g., an ALB) has IP address changes, the alias record automatically recognizes them.
 *   Alias records can be used for the Zone Apex (the top node of the DNS namespace, e.g., `example.com`).
-*   Alias records are always of type A (IPv4) or AAAA (IPv6).
-*   You **cannot set the TTL (Time To Live)** for alias records; Route 53 manages it automatically.
+*   For AWS resources, you usually create an **A** (IPv4) or **AAAA** (IPv6) alias. An alias to another record must have the **same type** as that record.
+*   You **cannot set the TTL (Time To Live)** on an alias to an AWS resource; Route 53 uses the resource's default. An alias to a record in the same zone uses that record's TTL.
 
 ### Alias Record Targets
 
@@ -1110,6 +1110,9 @@ This allows you to integrate the health of private resources (monitored by Cloud
 
 The calculated health check will now report unhealthy because the `ap-southeast-1` health check is failing, demonstrating the power and flexibility of Route 53 health checks.
 
+
+⚠️ **Note (2026):** AWS now also offers **private endpoint health checks** that run from a health check source in your VPC. The **CloudWatch alarm** method is still the answer older exam questions expect.
+
 ---
 
 ## 13. Route 53 Failover Routing Policy
@@ -1450,6 +1453,29 @@ Use CloudShell to test the Multi-Value record.
 
 🎉 The Multi-Value routing policy is now working as expected!
 
+
+### 🎯 Routing Policy Exam Clues
+
+| Clue in the question | Policy |
+|---|---|
+| Split traffic by **percentage**; A/B or canary test | **Weighted** |
+| **Fastest** Region for each user | **Latency** |
+| **Active-passive** disaster recovery | **Failover** + health check |
+| Content or compliance rules **by user location** | **Geolocation** |
+| Shift traffic between locations with a **bias** | **Geoproximity** |
+| Route by the client's **IP range (CIDR)** | **IP-based** |
+| Return **up to 8 healthy** answers | **Multivalue answer** |
+
+- **Latency** is about **performance**. **Geolocation** is a **rule** about where the user is.
+- **Geolocation:** create a **default** record. Without one, unmatched users get **no answer**.
+- **Geoproximity:** a **positive** bias grows a resource's area; a **negative** bias shrinks it.
+
+### 🎯 Failover Choices
+
+- **Load balancer:** routes around unhealthy targets in a Region.
+- **Route 53 failover:** can direct users to another Region or site, but **DNS caching (TTL)** can delay it.
+- Need **static IPs** and failover that **doesn't depend on DNS changes** → **AWS Global Accelerator**.
+
 ---
 
 ## 18. Domain Registrar vs. DNS Service
@@ -1545,6 +1571,9 @@ This setup allows **two-way DNS resolution** between AWS and on-premises.
 * 🔹 **Outbound Resolver Endpoint** (AWS → on-premises)
 
 That’s the essence of Route 53 Resolver in a hybrid DNS setup!
+
+
+📝 **Note:** AWS now calls this service **Route 53 VPC Resolver** (formerly Route 53 Resolver). **Inbound** endpoints bring DNS queries **into** your VPC; **outbound** endpoints send them **out**.
 
 ---
 

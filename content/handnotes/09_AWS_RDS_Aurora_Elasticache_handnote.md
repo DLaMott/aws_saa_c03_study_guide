@@ -53,8 +53,8 @@
 - **Reporting & Analytics**: Offload read-heavy workloads
 - **Read scaling**: Distribute read traffic
 
-### Multi-AZ (Disaster Recovery)
-- **Purpose**: **Disaster recovery** (NOT read scaling)
+### Multi-AZ (High Availability)
+- **Purpose**: **High availability** within a Region (NOT read scaling)
 - **Synchronous replication** to standby in different AZ
 - **Single DNS name** (automatic failover)
 - **Failover time**: ~60 seconds
@@ -64,6 +64,38 @@
 ### Important Note
 - ✅ **Read Replicas CAN be Multi-AZ** for DR
 - ⚠️ **Common exam question**
+
+
+## ⚖️ MULTI-AZ vs READ REPLICA
+
+| | **Multi-AZ DB instance** | **Multi-AZ DB cluster** | **Read replica** |
+|---|---|---|---|
+| Copies | 1 standby | **2 readable** replicas | Up to 15 |
+| Serves reads | **No** | **Yes** | **Yes** |
+| Replication | Synchronous | **Semisynchronous** | Asynchronous |
+| Failover | **Automatic**, typically 60–120 s | **Automatic** | **Promotion is manual** |
+| Main use | High availability | High availability + reads | Scale reads; cross-Region option |
+
+- On older questions, plain "**Multi-AZ**" means the **DB instance** type: the standby can't serve reads.
+
+---
+
+## 🧭 DATABASE EXAM CLUES
+
+| Clue in the question | Choose |
+|---|---|
+| Keep backups **longer than 35 days** | **Manual snapshots** (or AWS Backup) |
+| Restore to a point in time within retention | **Automated backups (PITR)**, into a **new** database |
+| Need **operating system** access | **RDS Custom** or a database on **EC2** |
+| **Lambda** opens too many connections | **RDS Proxy** |
+| **Repeated identical** reads | **ElastiCache** |
+| **Different, heavy reporting** queries | **Read replica** |
+| Fast test copy of production **Aurora** | **Aurora cloning** |
+| Quickly undo a mistake in **Aurora MySQL**, backtrack already on | **Backtrack** |
+
+- When you delete an RDS instance, you can **choose to retain** its automated backups for their retention period. **Manual snapshots** stay until you delete them.
+
+---
 
 ---
 
@@ -98,7 +130,7 @@
 - **Custom Endpoints**: Subset of instances for specific workloads
 
 ### Aurora Features
-- ✅ **Backtrack**: Restore to any point in time (no backups needed)
+- ✅ **Backtrack**: rewind the **same cluster**; **Aurora MySQL only**, up to **72 hours**, enabled at create or restore. ⚠️ **Not a backup replacement**
 - ✅ **Replica Auto-Scaling**: Automatically scale read replicas (1-15)
 - ✅ **Serverless**: Auto-scaling based on usage (pay per second). v1 ended 31 Mar 2025; v2 can scale to 0 ACU
 - ✅ **Global Aurora**: Cross-region replication (<1 second lag)
@@ -118,6 +150,12 @@ Aurora Global Database (Multi-Region)
 * Each **Secondary Region**
   * **Read-only cluster**
   * Up to **16 readers per Region**
+
+
+### Global Database Recovery
+ℹ️ **Exam numbers vs. current docs:** exam material often says Aurora Global Database has **RPO about 1 second** and **RTO under 1 minute**. Current AWS recovery guidance is less specific: unplanned failover has an RPO **typically measured in seconds** and usually completes **within a few minutes**. A **planned switchover** has **no data loss**.
+
+---
 
 ---
 
@@ -174,6 +212,14 @@ Aurora Global Database (Multi-Region)
 - ✅ **Automated backups**
 - ✅ **Automated patching**
 - ✅ **Automated minor version upgrades**
+
+
+## 🔑 ENCRYPT AN EXISTING DATABASE
+- **RDS**: snapshot → **copy with encryption** → restore → repoint the app
+- **Aurora**: snapshot → **restore into an encrypted cluster** (copying can't encrypt it)
+- ⚠️ **Note (2026):** New Aurora clusters created on or after **18 Feb 2026** are **encrypted at rest by default**. Older clusters aren't encrypted automatically.
+
+---
 
 ---
 
@@ -242,6 +288,43 @@ Aurora Global Database (Multi-Region)
 - **Leaderboards**: Real-time rankings (Redis Sorted Sets)
 - **Pub/Sub**: Real-time messaging (Redis)
 
+
+## 🧩 CACHE ENGINES TODAY
+- ElastiCache supports **Valkey**, **Redis OSS** and **Memcached**. Exam questions often just say **Redis**; for these comparisons, Valkey is in the same group.
+- **Valkey / Redis OSS:** replication, automatic failover and rich data types such as **sorted sets**.
+- **Memcached:** the **simplest**, **multi-threaded** option, with **no replication or automatic failover**.
+- Normal replication is **asynchronous**, so a failover **can lose a little recent data**.
+- ℹ️ Newer: **Valkey 9.0+** has an optional **durability** feature (Multi-AZ transaction log) with limits on instance types and configuration; it isn't available on ElastiCache Serverless.
+- ⚠️ Don't rely on **AOF** for high availability: for Redis OSS, AWS says **Multi-AZ and AOF can't be enabled together**.
+
+---
+
+## ✍️ CACHING STRATEGIES
+
+| | **Lazy loading** (cache-aside) | **Write-through** |
+|---|---|---|
+| When the cache is filled | On a **read miss** | On every **database write** |
+| Good | Caches only **requested** data | Cached data is kept **up to date** by writes |
+| Bad | Miss penalty; data **can go stale** | Extra work on writes; may cache data **never read**; a new node **starts empty** |
+
+- **TTL** limits how long data can stay stale, but doesn't guarantee it's fresh. It's often **combined** with either strategy.
+- Exam clue: "cached data must not be stale" → **write-through**. "Cache only what's requested" → **lazy loading**.
+
+---
+
+## 🧭 CACHING EXAM CLUES
+
+| Clue in the question | Choose |
+|---|---|
+| The **same** database reads again and again | **ElastiCache** |
+| **Varied** or heavy reporting queries | **Read replica** (or an analytics service) |
+| Faster **DynamoDB** reads with little application change | **DAX** |
+| **Leaderboard** or ranking | **Valkey / Redis OSS sorted sets** |
+| Users are **logged out** when instances are replaced | Store sessions in **ElastiCache** or **DynamoDB** |
+| Cache **without changing application code** | Not a drop-in use of ElastiCache |
+
+---
+
 ---
 
 ## 🔌 PORTS TO REMEMBER
@@ -262,7 +345,7 @@ Aurora Global Database (Multi-Region)
 ## ⚠️ CRITICAL EXAM POINTS
 
 1. **Read Replicas**: Scale reads, async, eventually consistent
-2. **Multi-AZ**: DR only, sync, automatic failover, NOT for reads
+2. **Multi-AZ DB instance**: high availability, sync, automatic failover, standby NOT for reads
 3. **Read Replicas CAN be Multi-AZ** (common exam question)
 4. **Aurora**: 6 copies, 3 AZs, auto-expands 10GB→128TB (256 TiB on newer versions)
 5. **Aurora failover**: <30 seconds (faster than RDS Multi-AZ)
@@ -301,4 +384,3 @@ Aurora Global Database (Multi-Region)
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

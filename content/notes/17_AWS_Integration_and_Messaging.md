@@ -577,6 +577,9 @@ If a new message with the **same Deduplication ID** arrives **within 5 minutes**
 ✅ **Key Takeaway:**
 The **deduplication interval is always 5 minutes**. During this time, SQS accepts only the **first message** with a given Deduplication ID and discards duplicates. After 5 minutes, the same ID can be reused and messages will be accepted again.
 
+
+📝 **Note:** These are the limits **without** high-throughput mode, which most exam questions use. **High-throughput FIFO** supports much more; the limit varies by Region. Deduplication stops duplicate **sends**. A message can still be received again if it isn't deleted before its visibility timeout ends, so keep consumers **idempotent**.
+
 ---
 
 ## 7. Using SQS with Auto Scaling Groups (ASG)
@@ -610,12 +613,12 @@ Imagine a large sale where many customers are placing orders. These orders need 
 To solve this, we can use SQS as a buffer:
 
 1.  The application writes transaction requests to the SQS queue instead of directly to the database.
-2.  SQS is infinitely scalable and won't experience throughput issues. 🚀
+2.  SQS standard queues scale to very high throughput. 🚀
 3.  Another ASG is created to dequeue messages from the SQS queue.
 4.  The instances in this ASG insert the messages into the database.
 5.  Only after a message is successfully inserted into the database is it deleted from the SQS queue.
 
-This guarantees that every transaction will eventually be written to the database.
+This keeps transactions waiting safely while the database is busy. They must still be processed **within the retention period**; use a **dead-letter queue** for ones that keep failing.
 
 ![Buffering Database Writes Solution](img/Buffering_Database_Writes_Solution.png)
 
@@ -789,7 +792,7 @@ These queues, acting as subscribers, will then receive all messages sent to the 
 This approach offers several advantages:
 
 *   Fully decoupled model. 🧩
-*   No data loss (SQS provides data persistence). 💾
+*   Durable buffering: each queue keeps its own copy until it is processed and deleted, or the retention period ends. 💾
 *   Delayed processing and retries are handled by SQS. ⏳
 *   Easy to add more SQS queues as subscribers over time. ➕
 
@@ -1433,7 +1436,7 @@ It's crucial to understand the distinctions between SQS, SNS, and Kinesis. Here'
 
 *   Model: **Pub/Sub** (Publish-Subscribe). Data is **pushed** to multiple subscribers, each receiving a copy of the message. 📢
 *   Subscribers: Supports up to 12,500,000 subscribers per SNS topic. 👥
-*   Persistence: Data is **not persistent**. If delivery fails, the message may be lost. ⚠️
+*   Persistence: SNS is **not a queue** that consumers read later. It retries some delivery failures (not client-side errors), but undelivered messages can be discarded unless the subscription has a **dead-letter queue**. ⚠️ (FIFO topics also offer message archiving and replay.)
 *   Scalability: Scales to hundreds of thousands of topics without pre-provisioning. 📈
 *   Fan-Out: Can be combined with SQS using the fan-out pattern. SNS FIFO topics can also be combined with SQS FIFO queues. 🔗
 
@@ -1445,11 +1448,25 @@ It's crucial to understand the distinctions between SQS, SNS, and Kinesis. Here'
 *   Replay: Data can be replayed because it's persisted within the Kinesis data stream. ⏪
 *   Use Cases: Real-time big data analytics and ETL (Extract, Transform, Load). 📊
 *   Ordering: Ordering is guaranteed at the shard level. 🗂️
-*   Shards: The number of shards per Kinesis data stream must be specified in advance. Scaling shards is a manual process. ⚙️
+*   Shards: In **provisioned** mode you set and change the number of shards. In **on-demand** mode, AWS manages them. ⚙️
 *   Data Retention: Data expires after a set period (typically between 1 and 365 days). 🗓️
 *   Capacity Modes:
     *   Provisioned: You specify the number of shards in advance. 🔢
     *   On-Demand: Kinesis automatically adjusts the number of shards. 🤖
+
+
+### 🎯 Messaging Exam Clues
+
+| Need | Choose |
+|---|---|
+| **Queue** work and absorb spikes; consumers **pull** | **SQS** |
+| **Push** one message to many subscribers | **SNS** |
+| Each system gets its own **durable** copy | **SNS → multiple SQS queues** (fan-out) |
+| Several consumers read the same records, or **replay** a stream | **Kinesis Data Streams** |
+| **Load** streaming data into S3, Redshift or OpenSearch with little management | **Amazon Data Firehose** (near real time; **no replay**) |
+| Move an app that uses **JMS, AMQP, MQTT or STOMP** with few code changes | **Amazon MQ** |
+| Filter and **route events**, including from SaaS partners | **EventBridge** |
+| Streaming platform named as **Kafka** | **Amazon MSK** |
 
 ---
 
@@ -1482,7 +1499,7 @@ Let's examine how high availability is achieved using Amazon MQ.
 
 1.  Consider a region, such as `us-east-1`, with two Availability Zones (AZs): `us-east-1a` and `us-east-1b`.
 2.  You'll have an Amazon MQ broker in each AZ, with one designated as active and the other as standby.
-3.  For failover to function correctly, you must use Amazon EFS (Elastic File System) as your backend storage.
+3.  For **ActiveMQ** active/standby, the brokers share storage on Amazon EFS (Elastic File System). **RabbitMQ** is different: its cluster uses **three nodes across AZs**, each with its own EBS storage, behind a Network Load Balancer.
 
     *   EFS is a network file system that can be mounted across multiple AZs.
 

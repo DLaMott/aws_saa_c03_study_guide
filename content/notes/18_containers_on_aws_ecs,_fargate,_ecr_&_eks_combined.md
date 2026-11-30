@@ -189,7 +189,7 @@ For Fargate compatibility and modern features, **ALB is preferred**.
 
 ![ECS Persistent Storage](img/ECS-Persistent-Storage.png)
 
-To persist data across ECS Tasks, use **Data Volumes** (EFS).
+To share persistent data across ECS tasks, **EFS** is the usual choice. ECS also supports other volume types, including **EBS** (see the storage comparison below).
 
 One popular choice is:
 
@@ -210,7 +210,7 @@ The best combo: **Fargate + Amazon EFS** for fully serverless, persistent, share
 
 - **Fargate + Amazon EFS** = Serverless
   
-Note: **Amazon S3 can't be mounted as a file system**.
+📝 **Note (2026):** older material says Amazon S3 can't be mounted. ECS now supports **S3 Files** volumes, a shared file system over data in S3. Older exam questions are likely to expect **EFS** for shared container file storage.
 
 **AWS EFS (Elastic File System) is region-scoped**. Each EFS file system exists **within a single AWS region** and has a **unique file system ID**. You can **mount it on EC2 instances or Lambda functions** within the same region. Clients in another region can still mount it over inter-region VPC peering or a transit gateway (using the mount target IP address). To keep a copy of the data in another region, use **EFS Replication**, which copies data to another region.
 
@@ -219,6 +219,33 @@ Note: **Amazon S3 can't be mounted as a file system**.
 - Multi-AZ persistent storage for containers
 - Shared storage across ECS Tasks
 - Stateful applications or file-based coordination between containers
+
+
+### 🎯 Task Execution Role vs. Task Role
+
+| | **Task execution role** | **Task role** |
+|---|---|---|
+| Used by | ECS/Fargate **agent** | **Your application** in the container |
+| For | **Pull ECR images**, send logs, retrieve secrets for injection | Call S3, DynamoDB, SQS and other AWS services |
+| Clue | "Task **can't pull** the image or send logs" | "Application gets **AccessDenied**" |
+
+- With the EC2 launch type, the **instance role** also gives the container instance and its agent permissions. Prefer a **task role** for application permissions.
+
+### 🎯 Networking and Scaling Clues
+
+- **`awsvpc`:** each task gets its own **network interface** and **security group**. Fargate tasks each get their own network interface.
+- **ALB dynamic port mapping:** on EC2, several copies of a task can use **different host ports** on one instance.
+- **Fargate Spot:** discounted, **interruptible** tasks with a **2-minute warning**. Use for fault-tolerant work. **EKS Fargate doesn't support it.**
+- **Queue workers:** scale ECS tasks on **backlog per task** (visible SQS messages ÷ running tasks). Protect busy tasks from scale-in where needed.
+
+### 🎯 Container Storage
+
+| Need | Storage |
+|---|---|
+| **Shared, persistent** files across tasks and AZs | **EFS** |
+| Block storage for a task | **EBS** (ECS supports it; volumes created for **service** tasks are temporary) |
+| File access to data in S3 | **S3 Files** (newer ECS option) |
+| **EKS on Fargate** persistent storage | **EFS** (not EBS) |
 
 ---
 
@@ -448,6 +475,11 @@ Let's walk through creating an ECS service using Fargate. First, we need to defi
 3.  Under the Application Load Balancer's auto scaling group, set the desired capacity to zero.
 4.  Verify that the tasks are gone.
 5.  Check the events to see what ECS did while updating the service.
+
+
+### ⚠️ Fargate Does Not Support GPUs
+
+A containerized workload that needs a **GPU** (such as ML inference) can't run on Fargate. Use ECS with **GPU EC2 instances** (or EKS with GPU nodes).
 
 ---
 
@@ -724,7 +756,7 @@ You can attach data volumes to your Amazon EKS cluster.
 Supported storage options:
 
 *   Amazon EBS
-*   Amazon EFS (only storage class that works with Fargate)
+*   Amazon EFS (works with Fargate Pods; **EBS can't be mounted** to Fargate Pods)
 *   Amazon FSx for Lustre
 *   Amazon FSx for NetApp ONTAP
 
@@ -803,6 +835,20 @@ After the cluster is created, you need to provision compute capacity. There are 
 
 1.  Delete Node Groups: Before deleting the cluster, you must delete any associated node groups.
 2.  Delete Cluster: Type the cluster name (`demo EKS`) to confirm and delete the cluster.
+
+
+## ECS Anywhere, EKS Anywhere and EKS Distro
+
+| Option | Orchestrator | Where containers run | Who runs the control plane |
+|---|---|---|---|
+| **ECS Anywhere** | ECS | **Your** servers or VMs | **AWS** (ECS in a Region) |
+| **EKS Anywhere** | Kubernetes | **Your** on-premises or edge infrastructure; can run air-gapped | **You** |
+| **EKS Distro** | Kubernetes distribution only | Anywhere you install it | **You**, including upgrades |
+| **Amazon EKS** | Kubernetes | AWS | **AWS** |
+
+*   **ECS Anywhere** uses the **EXTERNAL** launch type and needs the SSM agent and an IAM role. It has limits, including **no Elastic Load Balancing** integration and no `awsvpc` network mode.
+*   **EKS Anywhere** is built on EKS Distro and adds cluster lifecycle tooling. It's open source, with paid support available.
+*   **EKS Distro** is the open-source Kubernetes distribution that Amazon EKS uses.
 
 ---
 
@@ -983,6 +1029,19 @@ The Docker container image is stored in Amazon ECR and can be deployed to ECS, E
 📝 **Note:** A2C is designed for simple migrations of Java and .NET web applications to AWS.
 
 In summary, **if you need to migrate a Java or .NET web application to AWS quickly and easily**, AWS App2Container is a suitable tool. ✅
+
+
+## 🎯 Container Exam Clues
+
+| Clue in the question | Choose |
+|---|---|
+| Containers, AWS-native, no Kubernetes requirement | **ECS** |
+| Existing **Kubernetes** tools, or portability across environments | **EKS** |
+| Containers with **no servers to manage** | **Fargate** (works with ECS or EKS) |
+| Containers need **GPUs** or instance-level control | **EC2** capacity, not Fargate |
+| Store private container images and scan them | **ECR** |
+
+---
 
 ---
 

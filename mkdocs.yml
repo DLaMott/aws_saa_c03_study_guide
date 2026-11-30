@@ -111,6 +111,18 @@ nav:
     - "29. more solution architectures combined": "handnotes/29_more_solution_architectures_combined_handnote.md"
     - "30. other services combined": "handnotes/30_other_services_combined_handnote.md"
     - "31. whitepapers and architectures   aws certified solutions architect associate combined": "handnotes/31_whitepapers_and_architectures___aws_certified_solutions_architect_associate_combined_handnote.md"
+  - Flash Cards:
+    - flashcards/index.md
+    - "Exam Gotchas": "flashcards/0-saa-c03-gotchas.md"
+    - "1. Analytics, Integration, Cost, Compute & Containers": "flashcards/1-analytics-integration-cost-compute-containers.md"
+    - "2. Database, Front-End, ML & Migration": "flashcards/2-database-frontend-ml-migration.md"
+    - "3. Management, Governance & Networking": "flashcards/3-management-governance-networking.md"
+    - "4. Security, Serverless & Storage": "flashcards/4-security-serverless-storage.md"
+    - "5. Extra Exam Topics": "flashcards/5-extra-exam-topics.md"
+    - "6. Secure Architectures": "flashcards/6-secure-architectures.md"
+    - "7. Resilient Architectures": "flashcards/7-resilient-architectures.md"
+    - "8. High-Performing Architectures": "flashcards/8-high-performing-architectures.md"
+    - "9. Cost-Optimized Architectures": "flashcards/9-cost-optimized-architectures.md"
   - Well-Architected Framework:
     - "1. AWS WA Framework Overview": "waf/1_AWS_WA_Framework_Overview.md"
     - "2. how to run a well architected framework review": "waf/2_how_to_run_a_well_architected_framework_review.md"

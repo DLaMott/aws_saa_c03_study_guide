@@ -29,6 +29,12 @@
 - ✅ Stream to **Kinesis Data Firehose**
 - ✅ Destinations: S3, Redshift, OpenSearch, third-party (Datadog, Splunk, etc.)
 
+
+### ⚠️ Default Metrics Trap
+- ⚠️ EC2 default metrics **don't include memory use or disk space used**. Use the **CloudWatch agent** (custom metrics). The built-in disk read and write metrics cover only **instance store** volumes.
+
+---
+
 ---
 
 ## 📝 CLOUDWATCH LOGS
@@ -72,6 +78,14 @@ fields @timestamp, @message, @logStream
 | sort @timestamp desc
 | limit 100
 ```
+
+
+## 🔎 LOG FEATURES EXAM CLUES
+- **Metric filter:** turns matching log events into a metric you can alarm on, for example counting `ERROR`. **Not retroactive:** it counts only new events.
+- **Subscription filter:** sends matching log events on in **near real time** (for example, to **Kinesis Data Streams, Firehose or Lambda**). Up to **5 per log group**; events can be delivered **more than once**.
+- **Logs Insights:** queries stored logs. **Export to S3** is a batch job, **not** real time.
+
+---
 
 ---
 
@@ -123,6 +137,38 @@ fields @timestamp, @message, @logStream
 - **Cross-service integration**
 - **Custom business logic**
 
+
+## 🧰 EVENTBRIDGE FEATURES
+
+| Feature | What to know |
+|---|---|
+| **Event buses** | **Default** (AWS events), **custom** (your apps), **partner** (SaaS) |
+| **Cross-account** | Allow it with the event bus **resource policy** |
+| **Archive and replay** | Keep all or filtered events; replay **to the same source bus** (for example, after fixing a bug) |
+| **Schema registry** | Discover event structure and generate code bindings |
+| **Scheduler** | **One-time** or recurring (cron or rate) schedules |
+| **Pipes** | **Point-to-point** source → optional filter and enrichment → target |
+| **API destinations** | Send events to external HTTP APIs |
+
+⚠️ **Current guidance:** EventBridge **scheduled rules are now a legacy feature**. AWS recommends **EventBridge Scheduler** for schedules. Older exam questions may say "EventBridge rule on a schedule."
+
+### Delivery and Failures
+- Targets get events **at least once**, so make them **idempotent**.
+- By default, failed deliveries are retried for up to **24 hours** and **185 attempts**, with increasing delays. If delivery still fails, the event is **dropped** unless you set a **DLQ**.
+- The DLQ is a **standard SQS queue** in the same Region as the rule. Some errors, such as missing permissions or a missing target, **aren't retried**.
+
+### EventBridge or SNS or SQS?
+
+| Clue in the question | Choose |
+|---|---|
+| Filter on **event content**; route AWS, **SaaS** or custom events | **EventBridge** |
+| **Archive and replay** events from a bus | **EventBridge** |
+| High-volume **push fan-out**, mobile push or SMS | **SNS** |
+| **Ordering** required for publish/subscribe | **SNS FIFO** (EventBridge doesn't guarantee order) |
+| Buffer work until a consumer is ready | **SQS** |
+
+---
+
 ---
 
 ## 🕵️ AWS CLOUDTRAIL
@@ -149,7 +195,7 @@ fields @timestamp, @message, @logStream
 - **Unusual activity**: Bursts, service limits, gaps in maintenance
 
 ### CloudTrail Features
-- ✅ **Global service** (all regions)
+- ✅ **Multi-Region trails** can record activity in all enabled Regions; the built-in **Event history is per Region**
 - ✅ **Multi-region trails** (recommended)
 - ✅ **Log file validation** (integrity)
 - ✅ **Log file encryption** (KMS)
@@ -160,6 +206,15 @@ fields @timestamp, @message, @logStream
 - ✅ **Baseline establishment** of normal activity
 - ✅ **Continuous analysis** of write events
 - ✅ **Anomaly detection** (deviations from baseline)
+
+
+## 🧾 CLOUDTRAIL MUST-KNOWS
+- **Event history:** the last **90 days** of **management events**, **per Region**, with no setup. It doesn't show data events.
+- For an ongoing record, create a **trail** that delivers to S3.
+- **Data events** (such as S3 `GetObject` or `DeleteObject`) are **off by default** and cost extra.
+- Clue: "**who deleted the S3 object?**" → CloudTrail **data events** must have been enabled **before** it happened.
+
+---
 
 ---
 
@@ -201,6 +256,44 @@ fields @timestamp, @message, @logStream
 - **CloudTrail**: Who changed security group? Who modified SSL cert?
 - **Config**: Track SSL cert updates, ensure HTTPS only, no HTTP
 
+
+
+## 🚧 CONFIG DETECTS, IT DOESN'T BLOCK
+- AWS Config **records and evaluates** configurations. It **doesn't block changes**, including in proactive evaluation.
+- **Remediation** uses **Systems Manager Automation** documents, run manually or automatically.
+- To **prevent** an action, use controls such as **IAM policies or SCPs**.
+
+---
+
+## 🧭 MONITORING EXAM CLUES
+
+| Clue in the question | Choose |
+|---|---|
+| Is it slow or unhealthy? Metrics, logs and alarms | **CloudWatch** |
+| **Who** made an API call, and when? | **CloudTrail** |
+| How was a resource configured, and is it **compliant**? | **AWS Config** |
+| Which service in a request path adds **latency**? | **X-Ray** |
+| **Too many alarms** at once | **Composite alarm** |
+| One view of metrics from several **Regions** | **CloudWatch dashboard** |
+
+- EC2 **recover** action → **system** status check (`StatusCheckFailed_System`)
+
+---
+
+## 🔏 CLOUDTRAIL LOG INTEGRITY
+- **Log file integrity validation** = signed hourly digest files
+- Proves logs weren't changed or deleted; **run validation** with the CLI or your own tool
+
+---
+
+
+## 🔬 TRACING & CONTAINER MONITORING
+- **X-Ray** = trace a request across services; find the slow one (⚠️ SDKs and daemon end of support 25 Feb 2027 → OpenTelemetry)
+- **Managed Prometheus** = container metrics, **PromQL**
+- **Managed Grafana** = operational **dashboards** from many sources
+
+---
+
 ---
 
 ## ⚠️ CRITICAL EXAM POINTS
@@ -241,4 +334,3 @@ fields @timestamp, @message, @logStream
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

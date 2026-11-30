@@ -70,6 +70,8 @@ Sustainability improves architectures due to:
 
 ## 1.6 Sustainability Design Principles
 
+> 📝 **Note (2026):** AWS's [current list](https://docs.aws.amazon.com/wellarchitected/latest/framework/sus-design-principles.html) has six principles: understand your impact; establish sustainability goals; maximize utilization; anticipate and adopt more efficient hardware and software; align the computing approach to problem complexity; and minimize the footprint of data and its processing. The headings below are an older list.
+
 There are **six design principles** for sustainability in the cloud.
 
 ---

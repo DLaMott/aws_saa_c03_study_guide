@@ -12,6 +12,7 @@ All source content lives in `content/`.
 |---|---|
 | `content/notes/` | Full course notes, one file per chapter (IAM, EC2, S3, VPC, serverless, databases, DR, and more), plus a "Key Matches" cheat sheet |
 | `content/handnotes/` | Short per-chapter summaries for quick revision, including a service key-mapping sheet |
+| `content/flashcards/` | Multiple-choice flash cards: exam gotchas, four service decks, an extra-topics deck and four scenario decks matching the exam areas, with click-to-reveal answers |
 | `content/waf/` | Well-Architected Framework: overview, the pillars, how to run a review, with transcripts (PDF) |
 | `content/mcq/` | Multiple-choice practice questions with answers and explanations, grouped three ways |
 

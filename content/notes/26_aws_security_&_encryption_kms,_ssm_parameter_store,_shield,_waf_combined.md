@@ -155,7 +155,7 @@ KMS integrates seamlessly with most AWS services:
 You can also use KMS directly via API calls, AWS CLI, or SDKs to encrypt your own secrets.
 
 *   Never store secrets in plain text, especially in code.
-*   Encrypt secrets with a KMS key and store the encrypted secrets in code or environment variables. This is a much more secure pattern.
+*   For application secrets, use **Secrets Manager** or Parameter Store **SecureString** and fetch them at runtime with an IAM role. Avoid putting secrets in code, even encrypted.
 
 ![symmetrical-vs-asymmetrical-min.webp](./img/symmetrical-vs-asymmetrical-min.webp)
 
@@ -164,7 +164,7 @@ You can also use KMS directly via API calls, AWS CLI, or SDKs to encrypt your ow
 There are two main types of KMS keys:
 
 1.  **Symmetric Keys (AES-256 Keys):**
-    *   Use a single encrypted key for both encryption and decryption.
+    *   Use a single key for both encryption and decryption.
     *   Integrated AWS services use symmetric keys.
     *   You never have direct access to the key itself; you use KMS API calls to leverage the key.
 2.  **Asymmetric Keys (RSA & ECC Key Pairs):**
@@ -293,6 +293,24 @@ To allow another account to use your KMS key:
 
 Rotation alone will **never** cause decryption failure.
 
+
+### 🎯 Envelope Encryption
+
+KMS `Encrypt` accepts at most **4 KB** (4,096 bytes) with a symmetric key. For anything bigger, use **envelope encryption**:
+
+1.  Call `GenerateDataKey`. KMS returns a **plaintext data key** and an **encrypted copy** of it.
+2.  Encrypt your data **locally** with the plaintext key.
+3.  Erase the plaintext key from memory, and store the **encrypted key next to the data**.
+4.  To decrypt, ask KMS to decrypt the data key, then decrypt the data locally.
+
+The large data never goes to KMS. Exam signal: "encrypt a large file with KMS."
+
+### 🎯 Disabling vs. Deleting a Key
+
+*   You **can't delete a KMS key immediately**. You schedule deletion with a waiting period of **7 to 30 days** (default **30**).
+*   While deletion is pending, the key can't be used. You can **cancel** before the period ends; after that it is permanent, and data that depends on the key can't be recovered.
+*   To stop use now but keep the option to undo it, **disable** the key.
+
 ---
 
 ## 4. KMS Service Hands On with AWS CLI
@@ -324,7 +342,7 @@ We can also view the cryptographic configuration. This shows that the key is **s
 
 Besides AWS managed keys, we have customer managed keys and custom key stores.
 
-📝 **Note:** Custom key stores involve CloudHSM, but that's outside the scope of this discussion. We'll focus on customer managed keys.
+📝 **Note:** A **custom key store** can keep key material in your own **CloudHSM** cluster, or in a key manager outside AWS. **CloudHSM is on the SAA-C03 in-scope service list**; see the CloudHSM section after this one.
 
 Customer managed keys are keys that you create within KMS, instead of using the ones managed by AWS.
 
@@ -341,7 +359,7 @@ To create a key:
 2.  **Advanced Options:**
     *   **Key Origin:** We'll use KMS, so KMS creates the key for us.
         *   External key origin is for importing keys.
-        *   Custom key store is for CloudHSM (out of scope).
+        *   Custom key store: keeps key material in a CloudHSM cluster or an external key manager (see the CloudHSM section).
     *   **Regionality:** We'll use a single-region key, the most common option.
 3.  **Key Alias:** Give the key an alias, like "tutorial".
 4.  **Key Administrators:** You can define key administrators. If you don't, the default KMS key policy is used.
@@ -458,6 +476,45 @@ cd c/workspace/AWS_SAA-C03/scripts/playground
 
 💡 **Tip:** The SDK abstracts some of these low-level commands, but this example demonstrates how to use the `encrypt` and `decrypt` commands of KMS with your own customer master key.
 
+
+### 🎯 Which Keys Can Rotate?
+
+| Rotation | Which keys |
+|---|---|
+| **Automatic** (every 365 days by default; set 90–2,560 days) | **Symmetric encryption** keys with **KMS-generated** material |
+| **On demand** | Symmetric encryption keys with KMS-generated **or imported** material |
+| **Manual only** | **Asymmetric**, **HMAC** and **custom key store** keys |
+
+- **AWS managed keys** rotate **yearly**, and you can't change that.
+- For manual rotation, create a new key and point an **alias** to it. Keep the old key to decrypt old data.
+
+### 🎯 Key Access Rules
+
+- Every KMS key has a **key policy**, and it is **Regional**.
+- **IAM policies alone can't grant access** unless the **key policy allows IAM** to do so. The **default** key policy enables this for the account.
+- A key policy can also grant a **named principal** access directly. An **explicit deny** blocks access.
+- **Cross-account:** the key policy must allow the other account, **and** an identity there needs IAM permission.
+
+
+## AWS CloudHSM
+
+- **Dedicated, single-tenant** hardware security modules (HSMs) in AWS. **You manage the HSM users and keys**, outside IAM user management.
+- Clusters in FIPS mode use **FIPS 140-2 or 140-3 Level 3** validated HSMs, depending on the HSM.
+- For high availability, put **multiple HSMs across AZs** in the cluster.
+- Uses: **single-tenant** compliance requirements, **SSL/TLS offload**, private keys for your own **certificate authority**, and **Oracle Transparent Data Encryption**.
+
+| | **KMS (standard key store)** | **CloudHSM** |
+|---|---|---|
+| Hardware | **Shared**, AWS-managed (FIPS 140-3 Level 3 validated) | **Single-tenant** cluster |
+| Who runs keys | You control keys through KMS policies | **You** manage HSM users and keys |
+| AWS service integration | Broad and simple | Through your applications, or a **KMS CloudHSM key store** |
+| Pick when | Most encryption needs | Requirements **explicitly** demand single-tenant HSMs or direct HSM control |
+
+- ⚠️ **"FIPS Level 3" alone no longer decides it:** AWS says standard KMS HSMs are also Level 3 validated (China Regions differ). Older material calls KMS Level 2. Look for **single-tenant** or **full HSM control**.
+- **KMS custom key stores:** **CloudHSM key store** (your cluster) or **external key store** (keys outside AWS; AWS doesn't recommend it for most cases). They support **symmetric encryption** keys only.
+
+---
+
 ---
 
 ## 5. KMS Multi-Region Keys
@@ -516,7 +573,7 @@ This is why Multi-Region keys are useful here: client applications in `ap-southe
 
 ![KMS Multi-Region Key With DynamoDB](./img/KMS-Multi-Region-Key-With-DynamoDB.png)
 
-Using client-side encryption, you can protect specific fields or attributes and ensure decryption only when the client has access to the API key. Global Tables ensure that data and encryption keys are replicated together.
+Using client-side encryption, you can protect specific fields or attributes and ensure decryption only when the client has permission to use the KMS key. Global Tables ensure that data and encryption keys are replicated together.
 
 ### Global Aurora and KMS Multi-Region Keys
 
@@ -1112,6 +1169,41 @@ You can store credentials for an Amazon RDS database.
 
 The integration between RDS and Secrets Manager allows the username and password to be used to log in to the database. If you enable rotation, the database is automatically updated with the new credentials.
 
+
+## 🎯 Secrets Manager vs. Parameter Store
+
+| | **Secrets Manager** | **Parameter Store** |
+|---|---|---|
+| Built for | **Secrets** and their lifecycle | **Configuration** and secure values |
+| Built-in rotation | **Yes** | **No** |
+| Maximum value | **64 KB** | **4 KB** standard, **8 KB** advanced |
+| Hierarchical paths | Name can include `/` | **Yes**, with get-by-path and path-based IAM |
+| Encryption | Always encrypted with KMS | **SecureString** uses KMS |
+| Cross-account | **Resource policy** | **Advanced parameters only**, shared with **AWS RAM** |
+| Cost | Per secret and API call | Standard storage has no extra charge; advanced costs extra |
+
+- Clue: "**automatically rotate** database credentials" → **Secrets Manager**.
+- Clue: "application **configuration**, feature flags, or lowest-cost storage with **no rotation**" → **Parameter Store**.
+- You **can't change** an advanced parameter back to standard.
+
+### Rotation
+
+- **Managed rotation (no Lambda):** includes the **master user credentials** for Aurora, RDS and DocumentDB, and Redshift admin passwords, when those services manage the secret.
+- **Other secrets**, such as custom API keys or other database users, generally use a **Lambda rotation function**.
+- Applications should **fetch the current value at runtime** and refresh cached copies, including after a failed login following rotation.
+
+### Cross-Account Access
+
+- **Secrets Manager:** allow access in the **secret's resource policy** and the caller's **IAM policy**. Use a **customer managed KMS key** (not `aws/secretsmanager`) and allow the caller to use it.
+- **Parameter Store:** share an **advanced** parameter with **AWS RAM** (read-only). A shared **SecureString** needs a customer managed key shared separately. Some AWS integrations don't support shared parameters.
+
+### Using Secrets Safely
+
+- Give the EC2 instance, Lambda function or ECS task an **IAM role** with access to **only** the secrets it needs (plus KMS permission where required).
+- The app reads the value **at runtime**. Don't put passwords in source code, machine images or config files in the repository.
+
+---
+
 ---
 
 ## 13. AWS Certificate Manager (ACM)
@@ -1260,6 +1352,11 @@ Architecture:
 
 This achieves the target architecture of having a fixed IP address while using WAF to protect the application. 🛡️
 
+
+### 🎯 Count Mode
+
+A WAF rule set to **Count** records matching requests without allowing or blocking them, then continues to the next rule. Use it to **test a new rule on real traffic** before you set it to Block.
+
 ---
 
 ## 15. AWS Shield: Protecting Against DDoS Attacks 🛡️
@@ -1295,7 +1392,7 @@ For more sophisticated DDoS protection, AWS offers Shield Advanced. This is an *
 
 #### Key Features of Shield Advanced:
 
-1.  **24/7 DDoS Response Team Access:** 🧑‍💻 Provides round-the-clock access to AWS DDoS experts who can assist you during an attack.
+1.  **24/7 Shield Response Team (SRT) Access** (also needs a qualifying paid support plan): 🧑‍💻 Provides round-the-clock access to AWS DDoS experts who can assist you during an attack.
 2.  **DDoS Cost Protection:** 💰 Shields you from increased AWS usage fees resulting from a DDoS attack.
 3.  **Automatic Application Layer DDoS Mitigation:** 🤖 Automatically creates, evaluates, and deploys Web Application Firewall (WAF) rules to mitigate Layer 7 attacks. This is a huge benefit!
 
@@ -1324,6 +1421,14 @@ For more sophisticated DDoS protection, AWS offers Shield Advanced. This is an *
       }
     }
     ```
+
+
+### 🎯 Shield Advanced Fine Print
+
+- Subscribing doesn't protect everything: you **choose which resources** to protect. EC2 is protected through its **Elastic IP**.
+- **Response team (SRT):** needs Shield Advanced **and** a qualifying paid support plan (AWS Shield docs name **Business** or **Enterprise**; support plan names are changing).
+- **Cost protection:** you must **request** credits through a billing support case **within 15 days after the billing month** of the attack. Conditions and eligible charges apply.
+- ⚠️ **Note (2026):** from **26 Mar 2026**, the WAF **Anti-DDoS managed rule group** is the default for web-layer (Layer 7) mitigation, replacing the older automatic mitigation feature for new customers. Older exam questions may just say Shield Advanced **creates WAF rules automatically**.
 
 ---
 
@@ -1652,6 +1757,50 @@ Enabling Macie is straightforward:
 *   You simply specify the S3 buckets you want Macie to monitor. ✅
 
 That's a concise overview of AWS Macie!
+
+
+## Security Hub, Detective and Artifact
+
+| Service | What it does | Exam signal |
+|---|---|---|
+| **AWS Security Hub** | Brings security findings (GuardDuty, Inspector, Macie and others) together and checks accounts against standards such as CIS and PCI DSS | "One view of security findings and compliance checks across accounts" |
+| **Amazon Detective** | Investigates findings and finds the **root cause**, using CloudTrail, VPC Flow Logs and GuardDuty data (up to a year of history) | "Investigate what led to this finding" |
+| **AWS Artifact** | Free, on-demand downloads of **AWS compliance reports** (SOC, PCI, ISO), plus agreements | "The auditor needs AWS's SOC 2 report" |
+
+📝 **Note:** Current AWS documentation calls the standards-checking service **Security Hub CSPM** and uses **Security Hub** for the service that correlates and prioritizes findings. Exam questions may just say Security Hub.
+
+**Flow:** GuardDuty **detects**, Security Hub **gathers**, Detective **investigates**.
+
+
+## 🎯 Protection Service Clues
+
+| Clue in the question | Choose |
+|---|---|
+| Block **SQL injection** or **XSS**; **rate limit** web requests | **AWS WAF** |
+| Basic Layer 3/4 DDoS protection at no extra cost | **Shield Standard** |
+| DDoS **expert help** and **cost protection** | **Shield Advanced** |
+| Apply security rules across **many accounts**, including new ones | **Firewall Manager** |
+| Inspect **VPC traffic**; stateful rules, intrusion prevention, domain filtering | **Network Firewall** |
+| Instance-level **allow** rules | **Security group** |
+| Subnet-level rule that can **deny an IP** | **Network ACL** |
+
+- **WAF doesn't attach to an NLB.** WAF **Count** tests a rule without blocking.
+- **Firewall Manager** needs **AWS Organizations** with an administrator account, and **AWS Config** enabled.
+
+## 🎯 Detection Service Clues
+
+| Clue in the question | Choose |
+|---|---|
+| Detect **threats** or suspicious activity | **GuardDuty** |
+| Find **software vulnerabilities** (CVEs) or unintended network exposure | **Inspector** |
+| Find **sensitive data / PII in S3** | **Macie** |
+| **Collect findings** and check security standards | **Security Hub** (docs: Security Hub CSPM for standards checks) |
+| Investigate the **root cause** of a finding | **Detective** |
+| Download **AWS compliance reports** | **Artifact** |
+
+- GuardDuty's **foundational** sources are CloudTrail **management** events, **VPC Flow Logs** and **Route 53 Resolver DNS** logs. It reads them itself; DNS coverage requires the AWS DNS resolver. Other protections, such as S3 data events, are **optional**.
+
+---
 
 ---
 

@@ -427,6 +427,32 @@ The `t2.micro` instance is part of the AWS Free Tier, offering up to 750 hours p
 
 For comparing EC2 instance specifications and costs, check out [https://instances.vantage.sh](https://instances.vantage.sh/). This website provides a comprehensive list of instances with details on Linux on-demand costs, reserved instance costs, memory, vCPUs, and more. You can search and sort to find the best instance for your needs. 💡 **Tip:** This is a great resource to bookmark!
 
+
+### 🎯 Instance Family Cheat Sheet
+
+| Family | Think | Exam clue |
+|---|---|---|
+| **M** | General purpose | Balanced web or application server |
+| **T** | Burstable | Mostly idle with occasional spikes; dev and test |
+| **C** | Compute | Batch processing, encoding, HPC, game servers |
+| **R** | RAM | In-memory caches and analytics, databases |
+| **X** | Even more memory | Very large in-memory databases such as **SAP HANA** |
+| **I** | Fast local storage | High random I/O on local NVMe |
+| **D** | Dense storage | Large amounts of local HDD |
+| **P** | GPU | **Training** machine learning models |
+| **G** | Graphics GPU | Graphics and video; ML **inference** |
+| **Inf / Trn** | AWS ML chips | **Inf** = inference, **Trn** = training |
+
+- A **`g` after the generation** (such as `m7g`) means **Graviton**, AWS's **ARM** processor. Clue: better **price-performance**, if your software runs on ARM.
+
+### 🎯 Burstable (T) Instances
+
+- A T instance **earns CPU credits** while below its baseline and **spends** them to burst.
+- **Standard mode:** when credits run out, performance drops toward the **baseline**. Clue: "fast at first, slow after sustained load."
+- **Unlimited mode:** it can keep bursting. If average use stays above baseline (over 24 hours), you **pay extra**. Clue: "the bill rose during sustained load."
+- **T3, T3a and T4g** start in Unlimited mode by default.
+- For **steady, sustained** CPU load, a non-burstable family (such as **M** or **C**) is usually the better fit.
+
 ---
 
 ## 5. Security Groups
@@ -1004,10 +1030,8 @@ I can connect to my EC2 instance from my local machine using SSH, but not throug
 If EC2 Instance Connect isn’t working, the most common cause is a **security group restriction**. The browser-based connection originates from AWS-managed IP addresses, not from your local machine.
 
 * If your security group is set to allow SSH (port 22) **only from your local IP**, browser-based SSH will fail.
-* To fix this, update the security group to allow SSH traffic:
-
-  * ✅ From **0.0.0.0/0** (quick but less secure), or
-  * ✅ From the official **AWS EC2 Instance Connect IP ranges** (more secure).
+* To fix this, allow SSH (port 22) from the Region's **EC2 Instance Connect managed prefix list** (`com.amazonaws.<region>.ec2-instance-connect`).
+* ⚠️ Allowing **0.0.0.0/0** also works, but opens SSH to the whole internet. Avoid it outside short-lived practice.
 
 This ensures both your local SSH client and the browser-based Instance Connect can access the instance.
 
@@ -1085,7 +1109,7 @@ However, different workloads can benefit from optimized discounts and pricing. L
 
 ### On-Demand Instances
 
-On-demand instances are the most common and cost-effective way to use EC2. Short workloads, predictable pricing, and pay by the seconds.
+On-demand instances need no commitment and bill for what you use. They have the **highest rate** (no discount), and suit short or unpredictable workloads that can't be interrupted.
 
 *   Benefit: Flexible pricing.
 *   Payment: Pay for what you use.
@@ -1224,7 +1248,7 @@ It can be difficult to understand which purchasing option is right for you. Here
 
 *   On-Demand: Come to the resort whenever you like and pay the full price.
 *   Reserved: Plan ahead and stay for a long time (1 or 3 years) to get a good discount.
-*   Savings Plan: Commit to spending a specific amount per month and change room types over time.
+*   Savings Plan: Commit to spending a specific amount **per hour** for 1 or 3 years. A Compute Savings Plan also lets you change room types over time.
 *   Spot Instances: Last-minute discounts on empty rooms, but you can be kicked out at any time when the resort needs the room back.
 *   Dedicated Host: Book the entire building of the resort (your own hardware).
 *   Capacity Reservation: Book a room, even if you're not sure you'll stay in it, but you'll pay full price nonetheless.
@@ -1261,6 +1285,24 @@ Also see: [AWS console or Cost Calculator](https://aws.amazon.com/ec2/pricing/)
 ### Exam Preparation
 
 The exam will ask you to identify the right instance type based on your workloads. Remember the key characteristics of each option.
+
+
+### 🎯 Which Purchasing Option?
+
+| Requirement | Choose |
+|---|---|
+| Short or unpredictable; can't be interrupted | **On-Demand** |
+| Steady use for 1 or 3 years | **Reserved Instances** or **Savings Plans** |
+| Can be interrupted and resumed | **Spot** (never for work that can't be interrupted) |
+| Steady baseline plus spikes | **RI or Savings Plan** for the baseline, plus **On-Demand or Spot** for spikes (Spot only if interruptible) |
+| Change family or Region, or use Fargate and Lambda | **Compute Savings Plan** (up to 66%) |
+| Stay with one family in one Region for a bigger discount | **EC2 Instance Savings Plan** (up to 72%) |
+| **Guarantee capacity** in an AZ | **On-Demand Capacity Reservation** or **zonal** Reserved Instance |
+| Per-socket or per-core licenses (BYOL) | **Dedicated Host** |
+| Only need hardware not shared with other customers | **Dedicated Instance** |
+
+- **Regional** Reserved Instances and **Savings Plans** are discounts: they **do not reserve capacity**.
+- A **zonal** Reserved Instance gives a discount **and** reserves capacity. A **Capacity Reservation** has no discount by itself.
 
 ---
 
@@ -1464,6 +1506,9 @@ Spot fleets provide extra savings compared to simple spot instance requests by i
 
 The key difference is that with a simple spot instance request, you specify the exact instance type and AZ, while with a spot fleet, you provide a range of options and let AWS choose the most cost-effective combination.
 
+
+⚠️ **Current guidance:** AWS **recommends the price-capacity-optimized** strategy for most Spot workloads, and **does not recommend lowest price** because it has the highest risk of interruption.
+
 ---
 
 ## 16. Launching EC2 Instances: A Comprehensive Guide
@@ -1569,7 +1614,7 @@ Savings Plans allow you to dedicate a specific dollar amount per hour for a one,
 
 Savings Plans are a flexible pricing model that offer low prices on EC2, Fargate and Lambda usage, in exchange for a commitment to a consistent amount of usage (measured in $/hour) for a 1 or 3 year term. Savings Plans provide you the flexibility to use the compute option that best suits your needs and automatically save money, all without having to perform exchanges or modifications. When you sign up for a Savings Plan, you will be charged the discounted Savings Plans price for your usage up to your commitment.
 
-Savings Plans allow you to easily reduce your bill by making a commitment to compute usage (e.g. $10/hour) instead of making commitments to specific instance configurations or compute services. Amazon Web Services offers two types of Savings Plans - Compute Savings Plans and EC2 Instance Savings Plans.
+Savings Plans allow you to easily reduce your bill by making a commitment to compute usage (e.g. $10/hour) instead of making commitments to specific instance configurations or compute services. For compute, the two to know for the exam are **Compute Savings Plans** and **EC2 Instance Savings Plans**. AWS also offers **Database** and **SageMaker AI** Savings Plans.
 
 
 ### Dedicated Hosts

@@ -88,6 +88,36 @@ echo "<h1>Hello World</h1>" > /var/www/html/index.html
 - **CPU Credits**: Earn when idle, spend when busy
 - **Unlimited mode**: Pay extra for sustained high CPU
 
+
+## 🧠 INSTANCE FAMILY CHEAT SHEET
+
+| Family | Think | Exam clue |
+|---|---|---|
+| **M** | General purpose | Balanced web or application server |
+| **T** | Burstable | Mostly idle with occasional spikes; dev and test |
+| **C** | Compute | Batch processing, encoding, HPC, game servers |
+| **R** | RAM | In-memory caches and analytics, databases |
+| **X** | Even more memory | Very large in-memory databases such as **SAP HANA** |
+| **I** | Fast local storage | High random I/O on local NVMe |
+| **D** | Dense storage | Large amounts of local HDD |
+| **P** | GPU | **Training** machine learning models |
+| **G** | Graphics GPU | Graphics and video; ML **inference** |
+| **Inf / Trn** | AWS ML chips | **Inf** = inference, **Trn** = training |
+
+- A **`g` after the generation** (such as `m7g`) means **Graviton**, AWS's **ARM** processor. Clue: better **price-performance**, if your software runs on ARM.
+
+---
+
+## 🔋 BURSTABLE (T) INSTANCES
+
+- A T instance **earns CPU credits** while below its baseline and **spends** them to burst.
+- **Standard mode:** when credits run out, performance drops toward the **baseline**. Clue: "fast at first, slow after sustained load."
+- **Unlimited mode:** it can keep bursting. If average use stays above baseline (over 24 hours), you **pay extra**. Clue: "the bill rose during sustained load."
+- **T3, T3a and T4g** start in Unlimited mode by default.
+- For **steady, sustained** CPU load, a non-burstable family (such as **M** or **C**) is usually the better fit.
+
+---
+
 ---
 
 ## 🔐 SECURITY GROUPS
@@ -102,7 +132,7 @@ echo "<h1>Hello World</h1>" > /var/www/html/index.html
 - **Type**: Protocol (TCP, UDP, ICMP, etc.)
 - **Port Range**: Specific port or range
 - **Source**: IP (CIDR) or Security Group
-- **Allow/Deny**: Allow or Deny traffic
+- ⚠️ **Allow rules only.** Security groups **cannot deny**. To block a specific IP, use a **network ACL** deny rule
 
 ### Best Practices
 - ✅ **Least privilege** - only necessary ports
@@ -124,9 +154,11 @@ echo "<h1>Hello World</h1>" > /var/www/html/index.html
 3. Click "Connect" (opens browser-based terminal)
 
 ### Requirements
-- ✅ **SSM Agent** must be running
-- ✅ **IAM role** with `AmazonEC2RoleforSSM` policy
-- ✅ **Security Group** allows SSH (port 22)
+- ✅ The **`ec2-instance-connect`** package on the instance (preinstalled on Amazon Linux 2023 standard, recent Amazon Linux 2 and Ubuntu 20.04+)
+- ✅ **IAM permissions for the user** who connects
+- ✅ **Security group** allows SSH (port 22): for the **browser** connection, from the Region's **EC2 Instance Connect managed prefix list**
+- ✅ A network path to the instance (for no public IP, use an **EC2 Instance Connect Endpoint**)
+- ℹ️ The **SSM Agent and an instance role** are for **Session Manager**, a different feature
 
 ---
 
@@ -149,6 +181,8 @@ echo "<h1>Hello World</h1>" > /var/www/html/index.html
 - ✅ **Flexible** (EC2, Lambda, Fargate)
 - ✅ **1 or 3 year** commitment
 - ✅ **Compute Savings Plans**: Most flexible
+- ✅ **EC2 Instance Savings Plans**: Less flexible (instance family in one Region), up to the larger discount
+- ℹ️ AWS also offers **Database** and **SageMaker AI** Savings Plans
 
 ### Spot Instances
 - ✅ **Up to 90% discount**
@@ -157,15 +191,36 @@ echo "<h1>Hello World</h1>" > /var/www/html/index.html
 - ✅ **Spot Fleet**: Automatically launch best Spot instances
 
 ### Dedicated Instances
-- ✅ **Physical server** dedicated to you
+- ✅ **Instances on hardware** not shared with other customers
+- ⚠️ No view of the server's **sockets or cores**
 - ⚠️ **No instance placement** control (placement control is a Dedicated Host feature)
 - ✅ **Compliance** requirements
 
 ### Dedicated Hosts
-- ✅ **Physical server** with full control
+- ✅ **Physical server** you control, with visibility of **sockets, cores and host ID**
 - ✅ **Bring Your Own License (BYOL)**
 - ✅ **Compliance** requirements
 - ⚠️ **Most expensive** option
+
+
+## 🧾 WHICH PURCHASING OPTION?
+
+| Requirement | Choose |
+|---|---|
+| Short or unpredictable; can't be interrupted | **On-Demand** |
+| Steady use for 1 or 3 years | **Reserved Instances** or **Savings Plans** |
+| Can be interrupted and resumed | **Spot** (never for work that can't be interrupted) |
+| Steady baseline plus spikes | **RI or Savings Plan** for the baseline, plus **On-Demand or Spot** for spikes (Spot only if interruptible) |
+| Change family or Region, or use Fargate and Lambda | **Compute Savings Plan** (up to 66%) |
+| Stay with one family in one Region for a bigger discount | **EC2 Instance Savings Plan** (up to 72%) |
+| **Guarantee capacity** in an AZ | **On-Demand Capacity Reservation** or **zonal** Reserved Instance |
+| Per-socket or per-core licenses (BYOL) | **Dedicated Host** |
+| Only need hardware not shared with other customers | **Dedicated Instance** |
+
+- **Regional** Reserved Instances and **Savings Plans** are discounts: they **do not reserve capacity**.
+- A **zonal** Reserved Instance gives a discount **and** reserves capacity. A **Capacity Reservation** has no discount by itself.
+
+---
 
 ---
 
@@ -184,7 +239,7 @@ echo "<h1>Hello World</h1>" > /var/www/html/index.html
 - **Automatically launch** best Spot instances
 - **Multiple instance types** & AZs
 - **Target capacity** maintained automatically
-- **Strategies**: LowestPrice, Diversified, CapacityOptimized
+- **Strategies**: **PriceCapacityOptimized** (recommended), CapacityOptimized, Diversified, LowestPrice (not recommended)
 
 ### Use Cases
 - ✅ **Fault-tolerant** workloads
@@ -248,6 +303,14 @@ echo "<h1>Hello World</h1>" > /var/www/html/index.html
 - **Up to 7 partitions per AZ**
 - **Use cases**: Large distributed systems (HDFS, Cassandra)
 
+
+## 🪪 INSTANCE METADATA (IMDS)
+- URL: `http://169.254.169.254/latest/meta-data/`
+- **IMDSv2** needs a session token (PUT first); protects against **SSRF**
+- Enforce with `HttpTokens=required`
+
+---
+
 ---
 
 ## ⚠️ CRITICAL EXAM POINTS
@@ -289,4 +352,3 @@ Internet → Security Group (Allow 80, 443)
 ---
 
 *Last Updated: Based on AWS SAA-C03 Exam Guide*
-

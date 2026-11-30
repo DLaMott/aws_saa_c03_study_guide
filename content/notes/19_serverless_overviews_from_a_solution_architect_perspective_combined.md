@@ -371,6 +371,16 @@ Understanding these limits is essential for choosing the right AWS service for y
 
 By keeping these limits in mind, you'll be well-prepared to answer exam questions and design efficient serverless applications.
 
+
+⚠️ **Changed 19 Nov 2026:** on-demand Lambda functions can now run up to **30 minutes** (1,800 seconds), up from 15. **Exam questions are likely to still use 15 minutes**: this change is newer than exam guide version 1.1 (Oct 2026). Some cases differ, for example Amazon MQ and DocumentDB event sources stay at 14 minutes, and Lambda Managed Instances has separate limits.
+
+
+### 🎯 Payloads, Concurrency and Images
+
+- Payload limits: **6 MB** synchronous request and response; **1 MB** asynchronous.
+- **Reserved concurrency** both **guarantees and caps** a function's capacity, at no extra charge. At least **100** must stay unreserved. **Provisioned concurrency** costs extra.
+- **Container images:** up to **10 GB**.
+
 ---
 
 ## 6. Lambda Concurrency and Throttling
@@ -394,9 +404,9 @@ To manage concurrency, you can set a **reserved concurrency** limit at the funct
 The behavior of throttling depends on the invocation type:
 
 *   **Synchronous Invocations:** If a synchronous invocation is throttled, it returns a `429` throttle error.
-*   **Asynchronous Invocations:** Asynchronous invocations are automatically retried and, if unsuccessful after retries, are sent to a Dead Letter Queue (DLQ).
+*   **Asynchronous Invocations:** Lambda retries automatically. If all attempts fail, the event is kept only if you configured a **dead-letter queue (DLQ)** or an **on-failure destination**; otherwise it is discarded.
 
-📝 **Note:** The default concurrent execution limit is 1000 per AWS account per region. If you require a higher limit, you can request an increase by opening a support ticket.
+📝 **Note:** The default concurrent execution limit is 1000 per AWS account per region. If you require a higher limit, request a quota increase. New accounts can start with **reduced** quotas.
 
 ### The Importance of Careful Concurrency Management ⚠️
 
@@ -442,7 +452,7 @@ A **cold start** occurs when a new Lambda function instance is created. During a
 To mitigate cold starts, you can use **provisioned concurrency**. This involves pre-allocating concurrency before the function is invoked.
 
 *   By allocating concurrency in advance, you ensure that instances are already initialized and ready to handle requests, eliminating cold starts.
-*   You can manage provisioned concurrency using Application Auto Scaling, which allows you to schedule or target utilization to maintain the desired level of reserved Lambda functions.
+*   You can manage provisioned concurrency using Application Auto Scaling, which allows you to schedule or target utilization to maintain the desired level of provisioned concurrency.
 
 📝 **Note:** AWS has made significant improvements to reduce cold starts for Lambda functions in VPCs:- [https://aws.amazon.com/blogs/compute/announcing-improved-vpc-networking-for-aws-lambda-functions/](https://aws.amazon.com/blogs/compute/announcing-improved-vpc-networking-for-aws-lambda-functions/)
 
@@ -457,6 +467,45 @@ For a deeper understanding of reserved concurrency and provisioned concurrency, 
 
 Now, let's move on to a hands-on demonstration to see how concurrency works in practice.
 
+
+### 🎯 Three Ways Lambda Is Invoked
+
+| | **Synchronous** | **Asynchronous** | **Event source mapping** |
+|---|---|---|---|
+| How | Caller **waits** for the result | Event is **queued**; the sender doesn't wait | Lambda **reads** records and sends **batches** |
+| Examples | API Gateway, ALB, direct call | **S3, SNS, EventBridge** | **SQS, Kinesis, DynamoDB Streams**, MSK, Kafka, MQ, DocumentDB |
+| Failures | The **caller** handles or retries them | **Function errors:** 2 more tries. **Throttles and system errors:** retried up to **6 hours** by default | Depends on the source (see below) |
+
+**Asynchronous failures:** configure an **on-failure destination** or **DLQ**, or discarded events are lost.
+
+| | **Destinations** | **Dead-letter queue** |
+|---|---|---|
+| Handles | **Success and failure** | Discarded events only |
+| Sends | Event plus **invocation details** | The event |
+| Targets | SQS, SNS, Lambda, EventBridge; S3 for failures | SQS or SNS (standard) |
+
+**SQS as an event source**
+
+- On success, Lambda **deletes** the messages. On failure, they become **visible again** after the visibility timeout.
+- Put the DLQ on the **SQS source queue**, **not** on the Lambda function.
+- By default, one failure can make the **whole batch** return. **Report batch item failures** so only the failed messages are retried.
+
+**Streams:** a failed batch can block progress on its shard until it succeeds, expires or reaches your configured retry limit.
+
+⚠️ Records can arrive **more than once**, so make functions **idempotent** (safe to run again).
+
+### 🎯 Lambda Exam Clues
+
+| Clue in the question | Choose |
+|---|---|
+| Work longer than the limit | **ECS/Fargate** or **AWS Batch** |
+| Many short steps that run longer in total | **Step Functions** |
+| **CPU-bound** function is slow | **Increase memory** (more CPU comes with it) |
+| Cold starts hurt response time | **Provisioned concurrency** |
+| Stop a function from **overwhelming** a database | **Reserved concurrency** (a cap) |
+| Too many **database connections** | **RDS Proxy** |
+| Dependencies too big for a zip package | **Container image** (up to 10 GB) |
+
 ---
 
 ## 7. Concurrency Settings in Lambda
@@ -465,14 +514,7 @@ Let's explore the concurrency settings within a Lambda function. You can find th
 
 Initially, your function uses the **unreserved account concurrency**.
 
-*   Your entire AWS account has a default unreserved concurrency limit, often 1000 (now it is much lower 10 only, AWS raises quotas automatically based on the usage, or you can request a quota increase).
-*   This limit is shared across all Lambda functions in your account.
-
-> **AWS Lambda** had a **default unreserved account concurrency limit of 1000** per Region.
->
-> 👉 But starting in **late 2023–2024**, **AWS reduced the initial default concurrency limit for new accounts** to **10**.
->
-> This is part of their **gradual scaling model for new accounts** — AWS automatically raises this limit as your usage increases, or you can request a **Service Quota increase** via the AWS console.
+*   The default concurrency quota is **1,000 per Region** and can be increased. **New accounts have reduced quotas**; check Service Quotas for your account.
 
 You can edit the concurrency settings for individual Lambda functions.
 
@@ -691,6 +733,11 @@ The RDS Proxy offers several benefits:
 
 📝 **Note:** Understanding this concept is crucial for answering certain questions on the exam.
 
+
+### 🎯 VPC and Internet Access
+
+- A function attached to your VPC **loses its default internet access**. For internet, use **private subnets** with a route to a **NAT gateway**. Putting it in a **public subnet doesn't help**. For supported AWS services, a **VPC endpoint** avoids NAT.
+
 ---
 
 ## 11. Tight Integration Between RDS, Aurora, and Lambda
@@ -821,7 +868,7 @@ You need to choose a capacity mode for managing read and write operations on you
     *   No capacity planning is required.
     *   You pay for each read and write operation you perform.
     *   More expensive per request than well-used provisioned mode (AWS cut on-demand prices by 50% in Nov 2024), but ideal for unpredictable workloads or those with sudden spikes. 💥
-    *   No concept of RCU and WCU.
+    *   You don't provision RCUs or WCUs. Billing is in **read and write request units**, which use the same 4 KB and 1 KB sizes.
 
 💡 **Tip:** Choose the right capacity mode based on your workload's characteristics.
 
@@ -993,7 +1040,7 @@ Use cases:
 *   Adhering to regulatory obligations (e.g., deleting data after two years).
 *   Web session handling: store session data in DynamoDB with a TTL (e.g., two hours). -> Very common in the exam.
 
-> A user logs into your website and a session is created. Instead of storing the session locally, you keep it in a central store such as DynamoDB, with a time-to-live (TTL) of two hours. When the session starts, the data is written to DynamoDB, making it accessible to any of your applications that need it. If the session isn’t renewed within two hours, DynamoDB automatically expires it, and the record is removed from the table.
+> A user logs into your website and a session is created. Instead of storing the session locally, you keep it in a central store such as DynamoDB, with a time-to-live (TTL) of two hours. When the session starts, the data is written to DynamoDB, making it accessible to any of your applications that need it. If the session isn’t renewed within two hours, it expires. DynamoDB deletes it **later** (AWS says within a few days), so the application must **check the expiry time** and ignore expired sessions.
 
 📌 **Example:** A `SessionData` table with an `ExpTime` attribute.
 
@@ -1031,6 +1078,98 @@ Backup options:
     *   Does not consume write capacity.
     *   Creates a new table.
     *   Import errors are logged in CloudWatch Logs.
+
+
+### 🎯 DynamoDB Exam Essentials
+
+#### Strongly vs. Eventually Consistent Reads
+
+| | Eventually consistent (default) | Strongly consistent |
+|---|---|---|
+| Result | May not show a very recent write | Reflects all earlier successful writes |
+| Read cost | Half | Full |
+| How to ask | Nothing to set | `ConsistentRead = true` on GetItem, Query or Scan |
+| Works on | Table, LSI, GSI, streams | **Table and LSI only, never a GSI or stream** |
+
+#### Capacity Unit Math
+
+| Unit | One per second covers |
+|---|---|
+| **1 RCU** | 1 strongly consistent read, **or** 2 eventually consistent reads, of an item up to **4 KB** |
+| **1 WCU** | 1 write of an item up to **1 KB** |
+
+*   Transactional reads and writes cost **double**.
+*   Round each item size **up** to the next 4 KB (reads) or 1 KB (writes) first. (Query and Scan add up item sizes and then round the total.)
+
+📌 **Example (reads):** 80 reads per second of 6 KB items.
+
+1.  6 KB rounds up to 8 KB, which is 2 units per read.
+2.  Strongly consistent: 80 × 2 = **160 RCU**.
+3.  Eventually consistent: 160 ÷ 2 = **80 RCU**.
+4.  Transactional: 160 × 2 = **320 RCU**.
+
+📌 **Example (writes):** 10 writes per second of 2.5 KB items. 2.5 KB rounds up to 3 KB, so 10 × 3 = **30 WCU** (60 WCU if transactional).
+
+#### GSI vs. LSI
+
+| | **GSI** (Global Secondary Index) | **LSI** (Local Secondary Index) |
+|---|---|---|
+| Keys | New partition key, optional sort key | **Same** partition key, different sort key |
+| When you can create it | **Any time** | **Only when the table is created** |
+| Capacity | Has its own | Shares the table's |
+| Reads | Eventually consistent only | Eventual or strong |
+| Size limit | None | 10 GB per partition key value |
+| Default quota per table | 20 | 5 |
+
+💡 **Tip:** "The table already exists and we need to query by another attribute" means **GSI**.
+
+#### Hot Partitions
+
+*   DynamoDB spreads data across partitions using the partition key. Each partition handles at most **3,000 RCU and 1,000 WCU per second**.
+*   If most requests hit one key value, that partition can throttle even when the table as a whole has spare capacity.
+*   Pick a key with **many distinct values** that are accessed evenly: `user_id` or `order_id`. Avoid `status` or today's date.
+*   For heavy repeated reads of the same items, add **DAX**.
+
+#### Transactions
+
+*   `TransactWriteItems` and `TransactGetItems` are **all or nothing** (ACID) across multiple items and tables.
+*   Up to **100 items** and **4 MB** per transaction, within one account and Region.
+*   They cost **2×** the normal capacity.
+*   Exam signal: "debit one account and credit another, both or neither."
+
+#### Recovery, Expiry and Global Tables
+
+*   **Point-in-time recovery (PITR):** restore to any second in the recovery window, which you can set from **1 to 35 days** (default 35). A restore creates a **new table**.
+*   **TTL:** deletes expired items at **no write cost**, but not instantly. AWS says "within a few days," and expired items can still appear in reads until then, so filter them out. Older material says 48 hours.
+*   **400 KB item limit:** put large objects in **S3** and store the object key in DynamoDB.
+*   **Global tables:** multi-Region, multi-active. The default mode is eventually consistent across Regions, and **last writer wins** on conflicts. Streams are turned on for you in this mode (older material says you must enable them). There is also a **multi-Region strong consistency** mode that uses exactly three Regions and has restrictions (no TTL, LSIs or transactions).
+
+
+### 🎯 DynamoDB Exam Clues
+
+| Clue in the question | Choose |
+|---|---|
+| **Joins**, complex SQL, or move from MySQL **without code changes** | **RDS or Aurora**, not DynamoDB |
+| Flexible schema, key-value access, serverless at large scale | **DynamoDB** |
+| Microsecond reads **for DynamoDB** | **DAX** |
+| Cache for a relational database, or custom computed results | **ElastiCache** |
+| Reads **and writes** in several Regions | **Global tables** (Aurora Global Database has **one primary writer Region**) |
+| React to item changes | **DynamoDB Streams → Lambda** (24-hour retention) |
+| **Full-text** or typo-tolerant search over DynamoDB data | Send data to **OpenSearch** (zero-ETL integration, or Streams → Lambda) |
+
+- The **OpenSearch zero-ETL** integration uses OpenSearch Ingestion. For ongoing sync with an initial load, it needs **point-in-time recovery** and **Streams**.
+
+### 🎯 DAX Consistency
+
+- DAX speeds up **eventually consistent** reads to **microseconds**.
+- **Strongly consistent** and transactional reads **pass through** to DynamoDB and **aren't cached**.
+- Writes made through DAX are **write-through**. Writes that **bypass DAX** can leave cached data stale.
+- Not a good fit for apps that need strong consistency or are **write-heavy**.
+
+### 🎯 On-Demand Throttling
+
+- On-demand **can still throttle**. It instantly handles up to **double the previous traffic peak**; going beyond that **within 30 minutes** can throttle.
+- Table throughput quotas, any maximum you set, and **hot partitions** also apply.
 
 ---
 
@@ -1151,6 +1290,79 @@ API Gateway supports three types of endpoints:
     * Configure **Route 53 DNS records (CNAME or Alias A)** to map your custom domain to API Gateway.
 
 ✅ In summary, API Gateway is not just a gateway—it’s a **feature-rich API management layer** that supports **real-time communication, versioning, security, caching, monitoring, and deep AWS integrations**. This makes it one of the core building blocks of serverless architectures.
+
+
+### 🎯 API Gateway Exam Essentials
+
+#### REST API vs. HTTP API vs. WebSocket API
+
+| | REST API | HTTP API | WebSocket API |
+|---|---|---|---|
+| Choose it when | You need the full feature set | You want a simpler, cheaper proxy | You need a two-way, persistent connection (chat, live updates) |
+| API keys and usage plans | ✅ | ❌ | |
+| Response caching | ✅ | ❌ | |
+| AWS WAF | ✅ | ❌ | |
+| Request validation, resource policies | ✅ | ❌ | |
+| Edge-optimized and private endpoints | ✅ | ❌ (Regional only) | |
+| IAM and Lambda authorizers | ✅ | ✅ | |
+| Cognito user pools | ✅ Cognito authorizer | ✅ through a JWT authorizer | |
+| General-purpose JWT authorizer | ❌ | ✅ | |
+
+#### Which Sign-in Method?
+
+| Who is calling? | Use |
+|---|---|
+| AWS identities: IAM users, roles, other AWS services | **IAM authorization** (signed requests, SigV4) |
+| Your app's users who sign in | **Cognito user pool** authorizer |
+| A third-party or custom token, or custom rules | **Lambda authorizer** |
+
+#### Throttling, Usage Plans and API Keys
+
+*   Default account limit: **10,000 requests per second** with a **burst of 5,000**, shared by your APIs in a Region (lower in some newer Regions). The rate can be raised.
+*   Over the limit, clients get **429 Too Many Requests**.
+*   **Usage plans + API keys** (REST only) give each customer its own rate limit and quota, such as Basic and Pro tiers.
+*   ⚠️ **API keys are not authentication.** Use IAM, Cognito or a Lambda authorizer for access control. Usage plan limits are best-effort, not hard limits.
+
+#### Caching
+
+*   REST APIs only. Default TTL **300 seconds**, maximum **3600 seconds**, and **0** turns it off.
+*   Enabled per stage and billed by the hour for the cache size.
+
+#### Requests That Take Too Long
+
+If the backend can't finish within the integration timeout, make it **asynchronous**: accept the request, send the work to **SQS or Step Functions**, return right away, and let the client check back. See the timeout warning in this chapter for the limit.
+
+
+### 🎯 CORS
+
+- **When:** a web page calls an API on a **different origin** (domain, subdomain, protocol or port). Clue: a **"Cross-Origin Request Blocked"** browser error.
+- Browsers send a preflight **OPTIONS** request for many cross-origin calls.
+- **REST API with Lambda or HTTP proxy integration:** enabling CORS isn't enough by itself. Your **backend must return** the `Access-Control-Allow-*` headers.
+- **HTTP API:** once you configure CORS, **API Gateway answers preflight requests** and uses its own CORS settings instead of the backend's headers.
+- CORS is **not authentication**.
+
+### 🎯 Timeouts and Streaming
+
+| API | Integration timeout |
+|---|---|
+| **Regional or private REST** | 29 s by default; **can be raised** (may reduce your throttle quota) |
+| **Edge-optimized REST** | 29 s; **can't** be raised |
+| **HTTP API** | Maximum **30 s**; can't be raised |
+
+- **REST response streaming** can stream a response for up to **15 minutes**. It needs a Lambda or HTTP **proxy** integration set to stream, has idle timeouts, costs extra and **can't use endpoint caching**.
+- Older exam questions may call 29 seconds a fixed limit. For a long job that doesn't need a live response, use **asynchronous processing** (for example, SQS or Step Functions).
+
+### 🎯 More API Gateway Clues
+
+| Clue in the question | Choose |
+|---|---|
+| Browser blocks a cross-domain call | **Configure CORS** |
+| Per-customer limits and quotas | **REST API + usage plans + API keys** (keys aren't authentication) |
+| App users sign in | **Cognito user pool** authorization |
+| Custom token or custom rules | **Lambda authorizer** |
+| Two-way, live connection | **WebSocket API** |
+| Simple, lower-priced Lambda proxy without REST-only features | **HTTP API** |
+| Serverless web application | **CloudFront + S3** for the site; **API Gateway + Lambda + DynamoDB** for the backend |
 
 ---
 
@@ -1338,6 +1550,38 @@ Use cases for Step Functions include:
 *   Web applications
 *   Any complex workflow that benefits from a visual graph representation
 
+
+### 🎯 Standard vs. Express Workflows
+
+| | **Standard** | **Express** |
+|---|---|---|
+| Maximum duration | **1 year** | **5 minutes** |
+| Execution model | Exactly-once | Asynchronous: at-least-once. Synchronous: at-most-once |
+| Price based on | State transitions | Number of executions, duration and memory |
+| History | Kept by Step Functions (90 days) | Only in CloudWatch Logs, if you turn logging on |
+| Wait for a callback or job to finish (`.waitForTaskToken`, `.sync`) | ✅ | ❌ |
+| Use for | Long-running, auditable work, **human approval**, non-repeatable actions such as payments | **High-volume, short** work such as IoT or streaming events |
+
+*   You can't change the type after you create the workflow.
+*   Asynchronous Express steps should be **idempotent**, because they can run more than once.
+*   Choose Step Functions instead of having Lambda functions call each other when you need retries, branching, waits or more than 15 minutes in total.
+
+
+### 🎯 States and Error Handling
+
+| State | Does |
+|---|---|
+| **Task** | Performs work |
+| **Choice** | Branches (if/else) |
+| **Wait** | Pauses |
+| **Parallel** | Runs branches at the same time |
+| **Map** | Repeats steps for **each item** |
+| **Pass / Succeed / Fail** | Passes data, or ends successfully or with failure |
+
+- **Retry** and **Catch** work on **Task, Parallel and Map** states. Retry can use **exponential backoff** with `IntervalSeconds`, `BackoffRate` and `MaxAttempts`.
+- **Catch** moves to a fallback step after matching errors are no longer retried.
+- Clue: "retry with backoff **without custom retry code**" → **Step Functions**.
+
 ---
 
 ## 18. Amazon Cognito
@@ -1373,11 +1617,12 @@ Cognito User Pools provide sign-in functionality for app users and integrate wel
 
 **Integration with Application Load Balancer (ALB):**
 
-1.  Application connects to Cognito User Pool.
-2.  Application passes the token to the ALB.
-3.  ALB verifies the login.
-4.  If valid, ALB redirects the request to the backend.
-5.  ALB passes additional headers with the user's identity.
+1.  The user sends a request to an **HTTPS listener** on the ALB.
+2.  If the user isn't signed in, the **ALB redirects** them to Cognito to sign in.
+3.  Cognito sends the user back to the ALB, which completes the sign-in and sets a **session cookie**.
+4.  The ALB forwards the request to the backend, with **headers** containing the user's identity.
+
+⚠️ ALB authentication works **only on HTTPS listeners**.
 
 This setup allows you to verify user logins at the API Gateway or ALB level, offloading that responsibility from your backend.
 
@@ -1387,9 +1632,9 @@ Cognito Identity Pools provide temporary AWS credentials to users registered wit
 
 *   User sources can be Cognito User Pools or third-party logins.
 *   Users can access AWS services directly or through API Gateway.
-*   IAM policies applied to the credentials are defined within the Cognito Identity Pool service.
-*   Policies can be customized based on the user ID for fine-grained control.
-*   A default IAM role can be defined for guest users or authenticated users without specific roles.
+*   Permissions come from **IAM roles** that the identity pool is configured to give users. The policies are IAM policies on those roles.
+*   IAM **policy variables** can limit each user to their own data.
+*   You can set separate default roles for **guest** and **signed-in** users.
 
 **How Identity Pools Work:**
 
@@ -1400,8 +1645,8 @@ Let's say you have a web and mobile application and you want to allow users to a
 2.  The application passes the token to the Cognito Identity Pool service.
 3.  Cognito Identity Pool exchanges the token for temporary AWS credentials.
 4.  The Identity Pool evaluates the token's validity.
-5.  The Identity Pool crafts an IAM policy specific to the user.
-6.  The temporary credentials, with the associated IAM policy, allow access to AWS resources (e.g., S3 buckets, DynamoDB tables) without going through an API Gateway or ALB.
+5.  The Identity Pool selects the **IAM role** for this user.
+6.  The temporary credentials, limited by that role's policies, allow access to AWS resources (e.g., S3 buckets, DynamoDB tables) without going through an API Gateway or ALB.
 
 📌 **Example:** Enabling row-level security in DynamoDB.
 
@@ -1445,6 +1690,24 @@ Let's say you have a web and mobile application and you want to allow users to a
 **IAM vs Cognito:**
 
 IAM is for users within your AWS account. Cognito is for web and mobile application users outside of AWS. Look for keywords like "hundreds of users," "mobile users," or "authentication with SAML" to identify Cognito use cases.
+
+
+### 🎯 Cognito Exam Clues
+
+| Clue in the question | Choose |
+|---|---|
+| App **sign-up and sign-in**, user directory | **User pool** |
+| App needs **temporary AWS credentials** to call S3 or DynamoDB | **Identity pool** |
+| Unsigned-in **guests** need limited AWS access | **Identity pool** unauthenticated access |
+| Each user can reach **only their own S3 folder** | **Identity pool** role + IAM **policy variable** |
+| **REST API** validates app users' tokens | **Cognito user pool authorizer** (HTTP APIs use a **JWT authorizer**) |
+| Add login **in front of a web app** on an ALB | **ALB authentication** with Cognito on an **HTTPS** listener |
+| **Employees** sign in to AWS accounts and business apps | **IAM Identity Center** |
+
+- An identity pool **doesn't require a user pool**. It can accept social, **OIDC**, **SAML** and custom (developer-authenticated) identities.
+- ℹ️ The ready-made sign-in pages are now called **managed login**; **hosted UI** is the older version.
+- ⚠️ **Cognito Sync** is closed to new customers. AWS points to **AppSync** and **DynamoDB** as alternatives.
+- The per-user variable `${cognito-identity.amazonaws.com:sub}` is the **identity pool's identity ID**, not the user pool's `sub`.
 
 ---
 
