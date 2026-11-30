@@ -291,6 +291,8 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Don't confuse it with:** Detective: deeper investigation of a finding.
 
+ℹ️ AWS documentation for the posture checks now says **Security Hub CSPM**. Exam material may say **Security Hub**.
+
 </details>
 
 ---

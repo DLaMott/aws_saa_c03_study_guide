@@ -404,7 +404,7 @@ Retain keeps the resource. Snapshot would save a snapshot but delete the databas
 - **B.** Replace instances instead of changing them
 - **C.** Hand-edit settings during an incident and leave them
 - **D.** Keep user sessions on each instance's local disk
-- **E.** Build a new AMI for each release
+- **E.** Leave the previous working version unchanged so you can roll back to it
 
 <details>
 <summary>Answer</summary>
@@ -412,9 +412,9 @@ Retain keeps the resource. Snapshot would save a snapshot but delete the databas
 **B and E**
 
 - **B.** Replace instances instead of changing them
-- **E.** Build a new AMI for each release
+- **E.** Leave the previous working version unchanged so you can roll back to it
 
-Replacing identical, stateless servers prevents drift and makes rollback simple.
+Replacing instead of editing in place reduces configuration drift and makes rollback simpler.
 
 </details>
 
@@ -486,7 +486,7 @@ Compute Optimizer recommends rightsizing. Budgets only tracks cost and usage thr
 
 **A. An Amazon EventBridge rule for AWS Health events, with an SNS target**
 
-AWS Health publishes events to EventBridge at no cost.
+AWS Health events can go to EventBridge, where a rule can send them to targets such as SNS.
 
 </details>
 

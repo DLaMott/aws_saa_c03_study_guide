@@ -64,7 +64,7 @@ Choose using **how quickly data must return**, not storage price alone.
 | **SSE-S3** | S3 manages the encryption keys; default for new objects |
 | **SSE-KMS** | Uses KMS keys, with key controls and usage logs |
 | **DSSE-KMS** | Two layers of server-side encryption with KMS |
-| **SSE-C** | You supply the key with requests; must be enabled where blocked by default |
+| **SSE-C** | You supply the key with requests. Since April 2026 it is disabled by default for new general purpose buckets, and for existing ones in accounts that had no SSE-C objects |
 | **Client-side** | Data is encrypted before upload |
 
 </details>

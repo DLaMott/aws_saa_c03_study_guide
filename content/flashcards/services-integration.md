@@ -147,7 +147,7 @@ What each service does. Say your answer out loud, then flip the card.
 <details>
 <summary>Answer</summary>
 
-**What it is:** Tests apps on real phones, tablets and browsers hosted by AWS.
+**What it is:** Tests apps on real, physical phones and tablets hosted by AWS.
 
 **Use it when:** You need to test across many devices.
 
@@ -171,5 +171,7 @@ What each service does. Say your answer out loud, then flip the card.
 **Exam clues:** distributed tracing, service map
 
 **Don't confuse it with:** CloudWatch: metrics, logs and alarms.
+
+⚠️ Its **SDKs and daemon** (tools for sending trace data) entered maintenance mode on **25 Feb 2026**. AWS recommends moving to **OpenTelemetry**.
 
 </details>

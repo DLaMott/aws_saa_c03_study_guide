@@ -51,7 +51,7 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Exam clues:** DNS, routing policies, alias records
 
-**Don't confuse it with:** A load balancer directs actual requests; DNS only returns answers.
+**Don't confuse it with:** A load balancer, which handles application requests. This service answers DNS lookups; the client then connects to the destination.
 
 </details>
 
@@ -68,7 +68,7 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Exam clues:** CDN, caching, edge locations
 
-**Don't confuse it with:** Global Accelerator: improves network routing but doesn't cache.
+**Don't confuse it with:** Global Accelerator: routes and proxies traffic to your application endpoints. For caching content, think of this service.
 
 </details>
 
@@ -85,7 +85,7 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Exam clues:** static anycast IPs, TCP and UDP
 
-**Don't confuse it with:** CloudFront: content delivery and caching.
+**Don't confuse it with:** CloudFront: delivers and caches content.
 
 </details>
 
@@ -98,7 +98,7 @@ What each service does. Say your answer out loud, then flip the card.
 
 **What it is:** A dedicated network connection between your site and AWS that avoids the public internet.
 
-**Use it when:** You need consistent performance or large steady transfers to AWS.
+**Use it when:** You want a path that bypasses the public internet, with fewer latency surprises, including for large steady transfers.
 
 **Exam clues:** dedicated link, virtual interfaces
 
@@ -113,7 +113,7 @@ What each service does. Say your answer out loud, then flip the card.
 <details>
 <summary>Answer</summary>
 
-**What it is:** Encrypted tunnels over the internet or another network between your site and AWS.
+**What it is:** Encrypted IPsec tunnels between your network and AWS.
 
 **Use it when:** You need a secure site connection that can be set up quickly.
 

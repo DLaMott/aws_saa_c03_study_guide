@@ -138,6 +138,8 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Don't confuse it with:** Managed Grafana: mainly operational monitoring dashboards.
 
+ℹ️ AWS pages also use **AWS Quick**, with **Quick Sight** for the dashboard part.
+
 </details>
 
 ---

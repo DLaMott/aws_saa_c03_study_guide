@@ -407,14 +407,14 @@ Standard supports up to **1 year**; Express up to **5 minutes**.
 
 ---
 
-### 32. True or false? Global Accelerator caches web content.
+### 32. True or false? Global Accelerator provides static IP addresses as entry points to your application.
 
 <details>
 <summary>Answer</summary>
 
-**False.**
+**True.**
 
-CloudFront provides caching. Global Accelerator improves routing.
+It routes traffic from those entry points to your application endpoints.
 
 </details>
 
@@ -667,14 +667,14 @@ Subject to denies, limits and special cases such as KMS and role trust policies.
 
 ---
 
-### 52. True or false? A normal free ACM public certificate's private key can be exported.
+### 52. True or false? You can export the private key of any ACM public certificate, however it was created.
 
 <details>
 <summary>Answer</summary>
 
 **False.**
 
-Request a supported **paid exportable** certificate when export is required.
+To export, request an **exportable** certificate (paid). ACM public certificates created before **17 June 2025** can't be exported.
 
 </details>
 

@@ -231,7 +231,7 @@ Consumers should still handle retries safely.
 | Duration | Up to 1 year | Up to 5 minutes |
 | Clue | Long, durable workflows | Very high-volume short workflows |
 
-For work that may repeat in Express, design steps to be safe to retry.
+**Asynchronous Express** may run a workflow more than once (**at least once**), so design retries safely. **Synchronous Express** is **at most once**.
 
 </details>
 

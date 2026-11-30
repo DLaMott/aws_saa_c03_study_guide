@@ -126,7 +126,7 @@ SCPs apply to member accounts, including their root users and delegated administ
 
 **D. An SCP that denies the create request when the tag is missing**
 
-⚠️ **Trap:** Basic **tag policies don't require a tag** and don't evaluate untagged resources. Activating a cost allocation tag only affects billing reports.
+⚠️ **Trap:** A tag policy's **basic compliance rules don't require a tag** when a resource is created. Activating a cost allocation tag only affects billing reports.
 
 </details>
 
@@ -324,7 +324,7 @@ With `awsvpc`, every task gets its own network interface.
 
 **B. A paid ACM exportable public certificate**
 
-⚠️ **Trap:** Older material says ACM public certificates can never be exported. **Exportable** public certificates now exist for a charge; the normal free ones still can't be extracted.
+⚠️ **Trap:** Older material says ACM public certificates can never be exported. To export one, request a paid **exportable** certificate. Certificates created before 17 June 2025 can't be exported.
 
 </details>
 
@@ -342,7 +342,7 @@ With `awsvpc`, every task gets its own network interface.
 
 **D. us-east-1**
 
-This rule applies to the certificate CloudFront shows to viewers. A certificate on an ALB origin belongs in the ALB's Region.
+This rule applies to the certificate CloudFront shows to **viewers**. Certificates for the origin follow separate rules.
 
 </details>
 
@@ -468,7 +468,7 @@ A session policy can **narrow** the role's identity-based permissions. It can't 
 
 **B. An AWS WAF IP set rule on the CloudFront distribution**
 
-⚠️ **Trap:** The origin's network ACL sees traffic coming from CloudFront rather than the viewer's address. Security groups have no deny rules.
+⚠️ **Trap:** Requests reach the origin from CloudFront's origin-facing servers, so don't rely on an origin network rule matching the viewer's address as the source. Security groups also have no deny rules.
 
 </details>
 

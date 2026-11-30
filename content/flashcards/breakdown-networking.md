@@ -41,7 +41,7 @@ Comparisons and key points. Recall as much as you can, then flip the card.
 
 | | **Security group** | **Network ACL** |
 |---|---|---|
-| Applies to | Resources' network interfaces | Subnets |
+| Applies to | Resources such as instances | Subnets |
 | State | **Stateful** | **Stateless** |
 | Rules | Allow only | Allow and deny |
 | Evaluation | All applicable allows | Numbered order; first match |
@@ -109,7 +109,7 @@ S3 also supports interface endpoints, useful for some on-premises access designs
 |---|---|---|
 | **Site-to-Site VPN** | A site to AWS | Encrypted, quicker setup |
 | **Client VPN** | Individual users | Remote workers |
-| **Direct Connect** | Your network to AWS over dedicated links | Consistent performance |
+| **Direct Connect** | Your network to AWS over dedicated links | Bypasses the public internet |
 
 Direct Connect isn't encrypted by default.
 
@@ -173,8 +173,8 @@ Direct Connect isn't encrypted by default.
 
 | | **CloudFront** | **Global Accelerator** |
 |---|---|---|
-| Main job | Content delivery and web requests | Better routing to application endpoints |
-| Caching | Yes | No |
+| Main job | Content delivery and web requests | Routing and proxying traffic to application endpoints |
+| Caching content | A core feature | Not its documented job |
 | Common protocols | HTTP and HTTPS | TCP and UDP |
 | Addresses | Normally a domain name; static-IP options exist | Fixed anycast entry IPs |
 

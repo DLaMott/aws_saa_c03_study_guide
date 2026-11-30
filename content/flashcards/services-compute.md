@@ -51,7 +51,7 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Exam clues:** serverless, event-driven, S3 trigger
 
-**Don't confuse it with:** Fargate: runs containers, including long-running ones.
+**Don't confuse it with:** Fargate: runs your containers without you managing servers.
 
 </details>
 
@@ -183,7 +183,7 @@ What each service does. Say your answer out loud, then flip the card.
 
 **What it is:** Takes your application code and sets up much of the web application environment for you.
 
-**Use it when:** Developers want to deploy an app without assembling each resource, while keeping access to them.
+**Use it when:** Developers want to deploy an app without assembling each resource.
 
 **Exam clues:** upload code, platform, deployment policies
 
@@ -249,13 +249,13 @@ What each service does. Say your answer out loud, then flip the card.
 <details>
 <summary>Answer</summary>
 
-**What it is:** A VMware environment running on AWS infrastructure.
+**What it is:** A way to run a VMware environment on AWS infrastructure. ⚠️ **AWS stopped reselling it on 30 Apr 2024**; it continues through **Broadcom**.
 
-**Use it when:** You want to move VMware workloads while keeping familiar VMware tools.
+**Use it when:** An exam question wants to move VMware workloads while keeping familiar VMware tools. For a real project, check current options.
 
 **Exam clues:** vSphere, relocate
 
-**Don't confuse it with:** Application Migration Service: converts servers to run on EC2.
+**Don't confuse it with:** AWS Transform MGN (formerly Application Migration Service): migrates servers to run on AWS.
 
 </details>
 

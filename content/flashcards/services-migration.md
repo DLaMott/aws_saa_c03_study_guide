@@ -70,6 +70,8 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Don't confuse it with:** Elastic Disaster Recovery: similar copying for recovery.
 
+ℹ️ AWS documentation now calls this service **AWS Transform MGN**. The exam list used the older name when checked.
+
 </details>
 
 ---
@@ -85,7 +87,7 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Exam clues:** inventory, dependencies
 
-**Don't confuse it with:** Application Migration Service moves the servers.
+**Don't confuse it with:** Application Migration Service (now AWS Transform MGN) moves the servers.
 
 ⚠️ **Closed to new customers since 7 Nov 2025.** AWS points to AWS Transform.
 
@@ -106,6 +108,6 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Don't confuse it with:** DataSync: online transfer.
 
-⚠️ **Closed to new customers.** Snowball Edge support ends 31 Dec 2026 in commercial Regions; Snowcone and Snowmobile were retired earlier.
+⚠️ **No longer available to new customers.** AWS says support for Snowball devices in commercial Regions ends **31 Dec 2026**.
 
 </details>

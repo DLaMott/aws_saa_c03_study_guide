@@ -47,7 +47,7 @@ Comparisons and key points. Recall as much as you can, then flip the card.
 - Using less than the baseline **earns credits**; going above it **spends** them.
 - **Standard mode:** when available credits run out, performance drops toward the baseline.
 - **Unlimited mode:** can keep bursting, possibly with **extra charges**.
-- **Poor fit:** CPU that stays high all the time.
+- **Typical fit:** low-to-moderate CPU use. Sustained high use in unlimited mode can add charges.
 
 </details>
 
@@ -112,7 +112,7 @@ Comparisons and key points. Recall as much as you can, then flip the card.
 |---|---|
 | **P** | Powerful GPUs, such as model training and HPC |
 | **G** | Graphics and GPU workloads, including some inference |
-| **Trn** | AWS chips aimed at model training |
+| **Trn** | AWS Trainium chips, for model training and, in newer generations, inference |
 | **Inf** | AWS chips aimed at inference (using a trained model) |
 | **F** | FPGAs: programmable hardware |
 
@@ -169,7 +169,7 @@ Letters can depend on their position: a starting `g` means a graphics family; `g
 | **On-Demand** | None | Short or unpredictable work that can't be interrupted |
 | **Savings Plans** | Hourly spend, 1 or 3 years | Steady use with a discount commitment |
 | **Reserved Instances** | 1 or 3 years | Steady use matching reservation attributes |
-| **Spot** | No term commitment | Flexible work that handles **interruption** |
+| **Spot** | Pay the current Spot price while running | Flexible work that handles **interruption** |
 
 </details>
 

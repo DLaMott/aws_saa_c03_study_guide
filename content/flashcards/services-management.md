@@ -138,6 +138,8 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Don't confuse it with:** EC2 Auto Scaling: server groups only.
 
+ℹ️ AWS now provides guidance for **moving from scaling plans** to the scaling policies of individual scaling services.
+
 </details>
 
 ---
@@ -289,7 +291,7 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Exam clues:** commands, scripts
 
-**Don't confuse it with:** SDKs let program code call AWS.
+**Don't confuse it with:** AWS Management Console: the browser interface.
 
 </details>
 
@@ -308,7 +310,7 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Don't confuse it with:** Service Catalog: approved products more generally.
 
-⚠️ **Retired:** AWS announced end of support for 7 Oct 2026. It was still on the exam list when checked.
+⚠️ **Retired:** AWS's notice set end of support for **7 Oct 2026**, which has passed. Deployed infrastructure remains. It was still on the exam list when checked.
 
 </details>
 

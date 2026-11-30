@@ -68,7 +68,7 @@ What each service does. Say your answer out loud, then flip the card.
 
 **Exam clues:** NFS, shared Linux files
 
-**Don't confuse it with:** EBS: usually attached to one server in one zone.
+**Don't confuse it with:** EBS: block volumes in one Availability Zone. Attaching one volume to several instances needs Multi-Attach, which has limits.
 
 </details>
 

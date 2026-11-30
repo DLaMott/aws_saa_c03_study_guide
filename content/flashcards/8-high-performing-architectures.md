@@ -142,7 +142,7 @@ Latency routing isn't the same as choosing the geographically closest Region.
 
 **D. Weighted routing**
 
-⚠️ **Trap:** DNS caching means weighted DNS doesn't guarantee exactly 5% of requests.
+⚠️ **Trap:** Weights set each record's share of Route 53's **DNS answers**. DNS isn't a per-request traffic splitter.
 
 </details>
 
@@ -196,7 +196,7 @@ Queries going **out** of the VPC use an outbound endpoint and rules that say whe
 
 **B. S3 Transfer Acceleration**
 
-Transfer Acceleration uses AWS edge locations to help long-distance transfers. Its benefit depends on the network path.
+Transfer Acceleration uses AWS edge locations for long-distance transfers. How much it helps depends on factors such as bandwidth and distance.
 
 </details>
 
@@ -401,7 +401,7 @@ Reading less data can improve query speed and reduce scan charges.
 
 ---
 
-### 23. A company needs a private network connection to AWS with more **consistent** performance than an internet VPN. Which service fits?
+### 23. A company needs a private connection to AWS that **bypasses the public internet** and can reduce latency surprises. Which service fits?
 
 - **A.** AWS Direct Connect
 - **B.** CloudFront
