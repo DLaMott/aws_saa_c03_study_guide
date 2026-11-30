@@ -47,8 +47,6 @@ The weights are Secure 30%, Resilient 26%, High-Performing 24%, Cost-Optimized 2
 - **C.** Alias A record pointing to the ALB
 - **D.** Alias CNAME record
 
-> _Missed on TD Test 5._
-
 <details>
 <summary>Answer</summary>
 
@@ -114,14 +112,12 @@ Gateway endpoints exist only for S3 and DynamoDB. They're free and work through 
 
 ---
 
-### 7. Private-subnet instances need to download patches from the internet, and connections from outside must be blocked. Which option is highly available and managed?
+### 7. Private-subnet instances using IPv4 need to download patches from the internet, and connections from outside must be blocked. Which option is highly available and managed?
 
 - **A.** NAT instance
 - **B.** Internet gateway on the private subnet
 - **C.** NAT Gateway (one per AZ, in a public subnet)
 - **D.** Egress-only internet gateway
-
-> _Missed on TD Test 6. The instances use IPv4._
 
 <details>
 <summary>Answer</summary>
@@ -176,8 +172,6 @@ NLB is layer 4, has a static or Elastic IP per AZ, and has very low latency. ALB
 - **B.** Create a 443 listener that redirects HTTP
 - **C.** Use a WAF rule
 - **D.** Use a Route 53 redirect record
-
-> _Missed on TD Test 4._
 
 <details>
 <summary>Answer</summary>
@@ -251,8 +245,6 @@ OAC (which replaces the older OAI) plus a bucket policy scoped to the distributi
 - **C.** Nothing. S3 supports 3,500 PUT and 5,500 GET per second per prefix
 - **D.** Enable Transfer Acceleration
 
-> _Missed on TD Test 5._
-
 <details>
 <summary>Answer</summary>
 
@@ -270,8 +262,6 @@ Per prefix, S3 handles 3,500 PUT/COPY/POST/DELETE and 5,500 GET/HEAD requests pe
 - **B.** S3 One Zone-IA
 - **C.** Glacier Deep Archive
 - **D.** S3 Intelligent-Tiering
-
-> _Missed on TD Test 4._
 
 <details>
 <summary>Answer</summary>
@@ -327,8 +317,6 @@ Glacier Instant Retrieval returns data in milliseconds. Flexible Retrieval takes
 - **C.** MFA Delete plus Config
 - **D.** Object Lock plus CloudTrail management events
 
-> _Missed on TD Test 5._
-
 <details>
 <summary>Answer</summary>
 
@@ -365,8 +353,6 @@ Replication requires versioning on both the source and destination buckets, plus
 - **C.** 800
 - **D.** 3,000
 
-> _Missed on TD Test 4._
-
 <details>
 <summary>Answer</summary>
 
@@ -384,8 +370,6 @@ io1 allows at most 50 IOPS per GiB, so 10 GiB × 50 = 500. io2 (all io2 volumes 
 - **B.** Read-only
 - **C.** Yes, fully
 - **D.** Only if the instance is stopped
-
-> _Missed on TD Test 5._
 
 <details>
 <summary>Answer</summary>
@@ -441,8 +425,6 @@ Only Provisioned IOPS (io1/io2) volumes support Multi-Attach, and the instances 
 - **C.** FSx for Windows File Server
 - **D.** S3 File Gateway
 
-> _Missed on TD Test 5._
-
 <details>
 <summary>Answer</summary>
 
@@ -461,8 +443,6 @@ Anything Windows, SMB or AD points to FSx for Windows. FSx for Lustre is Linux h
 - **C.** S3 File Gateway
 - **D.** Tape Gateway
 
-> _Missed on TD Test 5._
-
 <details>
 <summary>Answer</summary>
 
@@ -480,8 +460,6 @@ Cached mode keeps the primary copy in S3 and hot data on-premises. Stored mode k
 - **B.** DataSync agent using a VPC (PrivateLink) service endpoint
 - **C.** Tape Gateway
 - **D.** Snowball Edge
-
-> _Missed on TD Test 4._
 
 <details>
 <summary>Answer</summary>
@@ -519,8 +497,6 @@ A classic Multi-AZ standby can't serve reads, and it lets patching and scaling h
 - **C.** DynamoDB Streams
 - **D.** RDS Multi-AZ
 
-> _Missed on TD Test 6._
-
 <details>
 <summary>Answer</summary>
 
@@ -540,8 +516,6 @@ Aurora replicates at the storage layer: 6 copies across 3 AZs and up to 15 repli
 - **B.** Aurora tries to create a new instance in the same AZ, on a best-effort basis
 - **C.** It fails over to another Region
 - **D.** Data is lost
-
-> _Missed on TD Test 5._
 
 <details>
 <summary>Answer</summary>
@@ -615,8 +589,6 @@ If the question mentions HA, failover, leaderboards or persistence, choose Redis
 - **C.** Add a DLQ
 - **D.** Use long polling
 
-> _Missed on TD Test 4._
-
 <details>
 <summary>Answer</summary>
 
@@ -652,8 +624,6 @@ Firehose is near real-time, fully managed and serverless, and delivers to destin
 - **B.** Step scaling
 - **C.** Scheduled
 - **D.** Predictive
-
-> _Missed on TD Test 5._
 
 <details>
 <summary>Answer</summary>
@@ -691,8 +661,6 @@ Cluster is for HPC (same AZ, close together). Spread puts each instance on separ
 - **C.** EFA
 - **D.** Elastic IP
 
-> _ENA and EFA were mixed up on TD Tests 4 and 5._
-
 <details>
 <summary>Answer</summary>
 
@@ -710,8 +678,6 @@ EFA provides OS-bypass (MPI, NCCL) for HPC and ML, and the OS-bypass part only w
 - **B.** A custom identity broker that calls STS for temporary credentials
 - **C.** Create IAM users for everyone
 - **D.** Cognito user pools
-
-> _Missed on TD Test 4._
 
 <details>
 <summary>Answer</summary>
@@ -748,8 +714,6 @@ An SCP is a guardrail. A user's effective permissions are what both the SCP and 
 - **B.** CloudHSM
 - **C.** Secrets Manager
 - **D.** ACM
-
-> _Missed on TD Test 5._
 
 <details>
 <summary>Answer</summary>
@@ -805,8 +769,6 @@ Macie finds PII in S3. GuardDuty detects threats from CloudTrail, VPC Flow Logs 
 - **C.** Any Region
 - **D.** Import it into IAM only
 
-> _Missed on TD Test 4._
-
 <details>
 <summary>Answer</summary>
 
@@ -825,8 +787,6 @@ Only CloudFront and edge-optimized APIs need the certificate in us-east-1. Regio
 - **C.** A CloudTrail Insights alert
 - **D.** A manual monthly report
 
-> _Missed on TD Test 4._
-
 <details>
 <summary>Answer</summary>
 
@@ -844,8 +804,6 @@ For compliance checks, start with a Config managed rule plus remediation. Config
 - **B.** Pilot light (for example, Elastic Disaster Recovery with continuous replication)
 - **C.** Multi-site active-active
 - **D.** Warm standby at full scale
-
-> _Missed on TD Test 6._
 
 <details>
 <summary>Answer</summary>

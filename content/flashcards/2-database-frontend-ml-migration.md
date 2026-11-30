@@ -159,8 +159,6 @@ Standard RDS gives you no OS access. RDS Custom (Oracle and SQL Server) allows i
 - **C.** Multi-AZ Redshift
 - **D.** A manual snapshot job to S3
 
-> _Missed on TD Test 4._
-
 <details>
 <summary>Answer</summary>
 
@@ -250,8 +248,6 @@ Device Farm tests on real phones, tablets and browsers.
 - **B.** Amazon Textract
 - **C.** Amazon Lex
 - **D.** Amazon Rekognition
-
-> _This Textract + Comprehend pairing was missed on TD Test 4._
 
 <details>
 <summary>Answer</summary>
@@ -414,8 +410,6 @@ Kinesis Video Streams handles video, audio and time-encoded data and integrates 
 - **B.** AWS Application Migration Service
 - **C.** AWS DMS
 - **D.** AWS Migration Hub only
-
-> _Missed on TD Test 4._
 
 <details>
 <summary>Answer</summary>

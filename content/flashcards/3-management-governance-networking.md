@@ -155,8 +155,6 @@ Control Tower sits on top of Organizations, SCPs, Config and IAM Identity Center
 - **C.** CloudTrail
 - **D.** Trusted Advisor
 
-> _Missed on TD Test 4._
-
 <details>
 <summary>Answer</summary>
 
@@ -174,8 +172,6 @@ The Health Dashboard shows events for your own resources. EventBridge can act on
 - **B.** AWS License Manager with a hard limit
 - **C.** AWS Service Catalog
 - **D.** AWS Config
-
-> _Missed on TD Test 4._
 
 <details>
 <summary>Answer</summary>

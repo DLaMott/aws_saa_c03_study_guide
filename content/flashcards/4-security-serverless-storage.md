@@ -229,8 +229,6 @@ Macie finds sensitive data in S3, and only in S3.
 - **C.** AWS WAF
 - **D.** NLB Traffic Mirroring
 
-> _Missed on TD Test 5._
-
 <details>
 <summary>Answer</summary>
 
