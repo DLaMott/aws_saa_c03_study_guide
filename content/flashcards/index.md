@@ -1,6 +1,6 @@
 # Flash Cards
 
-319 cards. Pick your answer, then click **Answer** to check it.
+319 cards. Open a set. Pick your answer, **flip the card** to check it, then mark it **Got it** or **Study again**. At the end you can review the ones you marked.
 
 ## Four Exam Areas
 

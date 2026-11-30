@@ -2,7 +2,7 @@
 
 Scenario practice for this exam area. Some cards have **two** correct answers.
 
-28 cards. Click **Answer** to reveal each one.
+28 cards. Pick your answer, then check it.
 
 ### 1. An HPC workload needs a fast shared file system that can process data linked from an S3 bucket. Which service fits best?
 

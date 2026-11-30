@@ -32,6 +32,12 @@ hooks:
 exclude_docs: |
   mcq/question_structure_prompt.md
 
+extra_javascript:
+  - javascripts/flashcards.js
+
+extra_css:
+  - stylesheets/flashcards.css
+
 markdown_extensions:
   - toc:
       permalink: true

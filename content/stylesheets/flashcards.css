@@ -1,0 +1,38 @@
+/* flip-card view for the flash card decks (see javascripts/flashcards.js) */
+.fc-hidden, .fc-app [hidden] { display: none !important; }
+.fc-app { margin: 1rem 0 2rem; }
+.fc-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
+.fc-status { font-weight: 700; }
+.fc-tools, .fc-nav, .fc-rate { display: flex; flex-wrap: wrap; gap: .4rem; }
+.fc-tools { margin-left: auto; }
+.fc-nav, .fc-rate { justify-content: center; margin-top: .6rem; }
+.md-typeset .fc-btn { cursor: pointer; padding: .4em .9em; font-size: .7rem; background: transparent; }
+.md-typeset .fc-btn.md-button--primary { background: var(--md-primary-fg-color); }
+.md-typeset .fc-btn:disabled { opacity: .35; cursor: default; pointer-events: none; }
+.md-typeset .fc-btn.fc-again { border-color: #c62828; color: #c62828; }
+.md-typeset .fc-btn.fc-got { border-color: #2e7d32; color: #2e7d32; }
+[data-md-color-scheme="slate"] .md-typeset .fc-btn.fc-again { border-color: #ef9a9a; color: #ef9a9a; }
+[data-md-color-scheme="slate"] .md-typeset .fc-btn.fc-got { border-color: #a5d6a7; color: #a5d6a7; }
+.md-typeset .fc-btn.fc-again:hover { background: #c62828; color: #fff; }
+.md-typeset .fc-btn.fc-got:hover { background: #2e7d32; color: #fff; }
+.fc-card {
+  min-height: 18rem; padding: 1rem 1.2rem 1.4rem; cursor: pointer;
+  border: 1px solid var(--md-default-fg-color--lightest); border-radius: .6rem;
+  background: var(--md-default-bg-color); box-shadow: var(--md-shadow-z2);
+  overflow-wrap: anywhere;
+}
+.fc-card--back { border-top: .3rem solid var(--md-accent-fg-color); }
+.fc-card--front { border-top: .3rem solid var(--md-primary-fg-color); }
+.fc-card--turn { animation: fc-turn .28s ease-out; }
+.fc-summary { cursor: default; text-align: center; }
+.md-typeset .fc-summary .fc-btn { margin: .3rem; }
+.fc-side { font-size: .6rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+.md-typeset .fc-question { font-size: .95rem; font-weight: 700; }
+.md-typeset .fc-help { font-size: .6rem; opacity: .65; text-align: center; }
+@keyframes fc-turn { from { transform: perspective(60rem) rotateY(-70deg); opacity: .2; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fc-card--turn { animation: none; } }
+@media (hover: none) { .md-typeset .fc-help { display: none; } }
+@media print {
+  .fc-app { display: none; }
+  article .fc-hidden { display: revert !important; }
+}

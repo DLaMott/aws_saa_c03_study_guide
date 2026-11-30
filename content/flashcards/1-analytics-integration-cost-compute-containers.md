@@ -2,7 +2,7 @@
 
 Pick the right service for each scenario.
 
-35 cards. Click **Answer** to reveal each one.
+35 cards. Pick your answer, then check it.
 
 ### 1. Run ad-hoc SQL directly on data in S3. Serverless, and you pay per TB scanned.
 

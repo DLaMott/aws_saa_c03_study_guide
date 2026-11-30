@@ -12,9 +12,11 @@ All source content lives in `content/`.
 |---|---|
 | `content/notes/` | Full course notes, one file per chapter (IAM, EC2, S3, VPC, serverless, databases, DR, and more), plus a "Key Matches" cheat sheet |
 | `content/handnotes/` | Short per-chapter summaries for quick revision, including a service key-mapping sheet |
-| `content/flashcards/` | Multiple-choice flash cards: exam gotchas, four service decks, an extra-topics deck and four scenario decks matching the exam areas, with click-to-reveal answers |
+| `content/flashcards/` | Multiple-choice flash cards: exam gotchas, four service decks, an extra-topics deck and four scenario decks matching the exam areas. On the site they show as flip cards |
 | `content/waf/` | Well-Architected Framework: overview, the pillars, how to run a review, with transcripts (PDF) |
 | `content/mcq/` | Multiple-choice practice questions with answers and explanations, grouped three ways |
+
+Site pages in `content/` itself: Home (`index.md`), Start Here (`start-here.md`) and Final Review (`final-review.md`). The main folders have an `index.md` overview page.
 
 Practice questions (`content/mcq/`):
 
@@ -24,6 +26,30 @@ Practice questions (`content/mcq/`):
 - `SAA_MCQ.md`: a general mixed set
 
 Each answer is in a collapsible block, so you can try the question before revealing it.
+
+## Flash cards
+
+On the site, each deck shows one card at a time: flip it, mark it **Got it** or **Study again**, then review the ones you marked. You can shuffle a deck or switch to a list. Keys: Space flips, arrows move, 1 and 2 mark. Marks aren't saved after a page reload.
+
+To add a card, follow the same pattern in a file in `content/flashcards/`:
+
+```markdown
+### 1. Question
+
+- **A.** First choice
+- **B.** Second choice
+
+<details>
+<summary>Answer</summary>
+
+**B. Second choice**
+
+Why it's right.
+
+</details>
+```
+
+The flip view is in `content/javascripts/flashcards.js` and `content/stylesheets/flashcards.css`. On GitHub, or without JavaScript, cards show as a list with drop-down answers. New decks also need a menu entry in `mkdocs.yml` and a row in `content/flashcards/index.md`.
 
 ## Suggested way to use it
 
@@ -49,7 +75,7 @@ mkdocs build --strict   # build to ./site; fail on warnings
 ## Project layout
 
 ```
-content/            site source (markdown, images, PDFs)
+content/            site source (markdown, images, PDFs, flash card script and styles)
 mkdocs.yml          site config and sidebar navigation
 hooks/              small MkDocs hook so markdown renders inside <details> answer blocks
 requirements.txt    pinned MkDocs dependencies

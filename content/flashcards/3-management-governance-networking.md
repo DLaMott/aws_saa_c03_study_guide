@@ -2,7 +2,7 @@
 
 Pick the right service for each scenario.
 
-28 cards. Click **Answer** to reveal each one.
+28 cards. Pick your answer, then check it.
 
 ### 1. Set up scaling for EC2 ASGs, ECS services, DynamoDB tables and Aurora replicas together from one place.
 

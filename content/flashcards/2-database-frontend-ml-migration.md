@@ -2,7 +2,7 @@
 
 Pick the right service for each scenario.
 
-28 cards. Click **Answer** to reveal each one.
+28 cards. Pick your answer, then check it.
 
 ### 1. MySQL/PostgreSQL-compatible OLTP database with storage that grows automatically (up to 256 TiB), 6 copies across 3 AZs, and up to 15 low-lag replicas.
 

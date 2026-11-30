@@ -2,7 +2,7 @@
 
 Scenario practice for this exam area. Some cards have **two** correct answers.
 
-35 cards. Click **Answer** to reveal each one.
+35 cards. Pick your answer, then check it.
 
 ### 1. An IAM user's own policies don't mention a bucket. A bucket policy **in the same account** names that user's ARN and allows `s3:GetObject`. Nothing denies or limits the request. What happens?
 

@@ -2,7 +2,7 @@
 
 Scenario practice for this exam area. Some cards have **two** correct answers.
 
-32 cards. Click **Answer** to reveal each one.
+32 cards. Pick your answer, then check it.
 
 ### 1. A recovery Region already runs a **smaller working copy** of the application that can serve requests immediately, then scale up. Which strategy is this?
 

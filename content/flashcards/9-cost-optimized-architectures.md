@@ -2,7 +2,7 @@
 
 Scenario practice for this exam area. Some cards have **two** correct answers.
 
-24 cards. Click **Answer** to reveal each one.
+24 cards. Pick your answer, then check it.
 
 ### 1. Finance wants to group AWS costs by a `Project` resource tag. What must be done in Billing after tagging resources?
 

@@ -2,7 +2,7 @@
 
 Pick the right service for each scenario.
 
-28 cards. Click **Answer** to reveal each one.
+28 cards. Pick your answer, then check it.
 
 ### 1. Auditors want AWS's SOC 2 and PCI DSS compliance reports.
 

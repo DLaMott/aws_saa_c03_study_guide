@@ -2,7 +2,7 @@
 
 Exam domains, the service comparisons that come up most, and the traps from three Tutorials Dojo practice tests.
 
-45 cards. Click **Answer** to reveal each one.
+45 cards. Pick your answer, then check it.
 
 ### 1. Which SAA-C03 domain carries the most weight on the exam?
 

@@ -2,7 +2,7 @@
 
 DynamoDB, serverless, deployments, security, governance and more. Some cards have **two** correct answers, like the multiple-response questions on the exam.
 
-36 cards. Click **Answer** to reveal each one.
+36 cards. Pick your answer, then check it.
 
 ### 1. An app makes 80 strongly consistent reads per second of 6 KB items from a DynamoDB table. How many RCUs does it need?
 
